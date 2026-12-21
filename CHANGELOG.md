@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.2 · 21 December 2026
+- Voice following rebuilt: pauses move the text instead of the clock, so it no longer waits after a finished sentence or runs ahead of one
+- Soft voices are heard: the level is judged against the room and the speaker, in the voice range only
+- The real speaking speed is learned; a tap or the clicker shows the next phrase at any time
+
 ## 2.0.1 · 21 December 2026
 - Choosing “Follows my voice” asks for the microphone at once and shows a live level and “I can hear you” before the start; a refusal is explained and can be repeated instead of silently running without the voice
 

@@ -409,7 +409,7 @@ html.unlocked #gate{display:none}
 
       <h3>Credits</h3>
       <p>Designed and made by JN. © 2026 · All rights reserved.</p>
-      <p class="muted">Version 2.0.1 · December 2026</p>
+      <p class="muted">Version 2.0.2 · December 2026</p>
       <button class="btn" id="lockBtn" hidden>🔒 Lock Samer on this device</button>
     </section>
 
@@ -445,7 +445,7 @@ html.unlocked #gate{display:none}
         <tr><td>Pinch · Aa</td><td>Text size · all settings (theme, font, reading band, countdown, time slot, <b>Measure my speaking pace</b>)</td></tr>
       </table>
       <p><b>Two views:</b> choose <b>Scrolling text</b> or <b>One phrase at a time</b> on the start screen of a speech, or under Aa. In the phrase view each sentence is broken where a speaker would breathe, with the next phrase shown below. Phrases run at your pace, follow your voice, or you advance them yourself by tap, arrow key or clicker; swipe or move the mouse to see the controls. A pause mark <code>//</code> always ends a phrase, so use it to place a break by hand.</p>
-      <p><b>Follows my voice:</b> I move while you speak and wait when you pause, in any language. I only measure how loud the microphone is, on your device. Nothing is recorded, stored or sent, and the microphone is off as soon as the text stops. When you choose it, your browser asks for the microphone once, and the start screen shows whether I can hear you. If the browser blocks it, click the symbol to the left of the web address and set Microphone to Allow. It works best with the microphone near you and little noise from the room. If the text and you drift apart, a short pause at the end of a phrase brings it back.</p>
+      <p><b>Follows my voice:</b> I move while you speak and wait when you pause, in any language. I only measure how loud the microphone is, on your device. Nothing is recorded, stored or sent, and the microphone is off as soon as the text stops. When you choose it, your browser asks for the microphone once, and the start screen shows whether I can hear you. If the browser blocks it, click the symbol to the left of the web address and set Microphone to Allow. It works best with the microphone near you and little noise from the room. I learn how you sound, how noisy the room is and how fast you speak. Your pauses move the text: finish a phrase, stop briefly, and the next one appears. At the end of a sentence I wait for that pause. If I ever miss you, a tap or your clicker shows the next phrase.</p>
       <p><b>The light around the edge</b> fills with your time slot. Yellow means on time, red means you are running over.</p>
       <p><b>After the speech</b> I show your time, how it fits the slot and the time per section. If you advanced the phrases yourself, I also work out your own speaking pace.</p>
       <p>The top bar shows the current and next section, time left and, with a time slot, whether you are <span class="ok">on time</span>, <span class="over">over</span> or have time <span class="spare">spare</span>. The slot clock starts when you press play, includes pauses and stops at the end of the speech.</p>
@@ -1166,13 +1166,17 @@ function playerMain(DATA) {
     $('bPlay').setAttribute('aria-label', on ? 'Pause' : 'Play');
   }
   var secUsed = [], fromTop = false;   // real seconds spent per section in this run
+  // safety net: if the browser stops drawing for a moment (power saving, a busy computer), the text keeps moving
+  var rafId = 0, lastFrame = 0;
+  setInterval(function () { if (running && !document.hidden && performance.now() - lastFrame > 350) { cancelAnimationFrame(rafId); frame(performance.now()); } }, 120);
   function frame(t) {
+    lastFrame = performance.now();
     if (!running) return;
     if (!last) last = t;
-    var real = (t - last) / 1000, dt = Math.min(real, 0.1); last = t;
+    var real = (t - last) / 1000, dt = Math.max(0, Math.min(real, 0.5)); last = t;
     secUsed[Math.max(0, curSec)] = (secUsed[Math.max(0, curSec)] || 0) + Math.min(real, 2);
     var gate = mic ? listen(dt) : true; if (!gate) dt = 0; else if (mic) dt *= mic.rate;
-    if (mic && mic.push) { var st = mic.push * Math.min(1, real * 7); mic.push -= st; dt += st; if (Math.abs(mic.push) < 0.01) mic.push = 0; }
+    if (mic && mic.push) { var st = mic.push * (S.view === 'phrase' ? 1 : Math.min(1, real * 9)); mic.push -= st; dt += st; if (Math.abs(mic.push) < 0.01) { dt += mic.push; mic.push = 0; } }
     if (!byHand() && !held && performance.now() > holdUntil) {
       if (Math.abs(vp.scrollTop - autoY) > 3) clock = tAt(vp.scrollTop);   // the speaker scrolled or jumped
       clock = Math.max(0, clock + dt);
@@ -1180,42 +1184,65 @@ function playerMain(DATA) {
       if (clock >= duration()) { finish(); return; }
     }
     update();
-    requestAnimationFrame(frame);
+    rafId = requestAnimationFrame(frame);
   }
   async function lockScreen() { try { if ('wakeLock' in navigator && !wake) wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
   function unlockScreen() { try { if (wake) { wake.release(); wake = null; } } catch (e) {} }
   /* ---------- follows my voice: the microphone level is measured on this device and never stored or sent ----------
-     The text moves while there is speech. A silence near the end of a phrase means it was finished early, so the
-     text moves on to the next one; a silence just after a phrase began means the text ran ahead, so it steps back.
-     Both also correct the pace. Titles, key messages and pause marks are not spoken and pass by themselves. */
+     The pauses move the text, not the clock. A phrase counts as finished when the speaker has talked long enough
+     for it and then stops: the closer to its expected length, the shorter the pause that is needed. At the end of a
+     sentence the text waits for that pause instead of running ahead. How loud this voice is, how noisy the room is
+     and how fast the speaker really talks are learned while it runs. Titles, key messages and pause marks are not
+     spoken and pass by themselves. */
   var canHear = !DATA.demo && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.AudioContext || window.webkitAudioContext));
   var mic = null, micNo = false, micWhy = '', voiceRate = 1, heard = false;
   async function micOn() {
     try {
-      var stream = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: true, echoCancellation: false, autoGainControl: false } });
-      var ctx = new (window.AudioContext || window.webkitAudioContext)(), an = ctx.createAnalyser(); an.fftSize = 1024;
+      var stream = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: false, echoCancellation: false, autoGainControl: false } });
+      var ctx = new (window.AudioContext || window.webkitAudioContext)(), an = ctx.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0.25;
       ctx.createMediaStreamSource(stream).connect(an); if (ctx.state === 'suspended') await ctx.resume();
-      mic = { stream: stream, ctx: ctx, an: an, buf: new Float32Array(1024), floor: -55, loud: 0, quiet: 0, on: false, push: 0, rate: voiceRate };
+      mic = { stream: stream, ctx: ctx, an: an, buf: new Float32Array(an.frequencyBinCount), hz: ctx.sampleRate / 1024,
+        hist: [], next: 0, floor: -90, voice: -50, loud: 0, quiet: 0, on: false, push: 0, rate: voiceRate, k: -1, said: 0 };
       micNo = false; $('mic').hidden = readyOn; return true;
     } catch (e) { micNo = true; micWhy = e.name; return false; }
   }
   function micOff() { if (!mic) return; voiceRate = mic.rate; mic.stream.getTracks().forEach(function (x) { x.stop(); }); try { mic.ctx.close(); } catch (e) {} mic = null; $('mic').hidden = true; }
   function listen(dt) {
-    mic.an.getFloatTimeDomainData(mic.buf);
-    var sum = 0; for (var i = 0; i < mic.buf.length; i++) sum += mic.buf[i] * mic.buf[i];
-    var db = 10 * Math.log10(sum / mic.buf.length + 1e-9); mic.db = db;
-    mic.floor = db < mic.floor ? mic.floor + (db - mic.floor) * Math.min(1, dt * 6) : Math.min(-32, mic.floor + dt * (mic.on ? 0.25 : 2));   // room noise, tracked slowly
-    var talk = db > Math.max(mic.floor + 9, -60);
-    if (talk) { mic.loud += dt; mic.quiet = 0; } else { mic.quiet += dt; if (mic.quiet > 0.12) mic.loud = 0; }
-    if (!mic.on && mic.loud > 0.07) mic.on = true;
-    else if (mic.on && mic.quiet > 0.45) { mic.on = false; if (running) settle(); }
+    // energy of the voice range only (150 to 3800 Hz): hum, rumble and hiss count less
+    mic.an.getFloatFrequencyData(mic.buf);
+    var sum = 1e-11; for (var i = Math.ceil(150 / mic.hz), hi = Math.min(mic.buf.length, Math.floor(3800 / mic.hz)); i < hi; i++) sum += Math.pow(10, mic.buf[i] / 10);
+    var db = Math.max(-100, 10 * Math.log10(sum)); mic.db = db;
+    // the room: the quiet tenth of the last six seconds. The voice: a running average while speaking
+    mic.next -= dt;
+    if (mic.next <= 0) { mic.next = 0.08; mic.hist.push(db); if (mic.hist.length > 75) mic.hist.shift(); var h = mic.hist.slice().sort(function (a, b) { return a - b; }); mic.floor = Math.max(-92, h[Math.floor(h.length * 0.1)]); }
+    var need = mic.floor + clamp((mic.voice - mic.floor) * 0.3, 7, 14) - (mic.on ? 3 : 0), talk = db > need;
+    if (talk) { mic.loud += dt; mic.quiet = 0; mic.voice += (db - mic.voice) * Math.min(1, dt * 1.5); } else { mic.quiet += dt; if (mic.quiet > 0.12) mic.loud = 0; }
+    if (!mic.on && mic.loud > 0.06) mic.on = true;
+    else if (mic.on && mic.quiet > 0.25) mic.on = false;
     var bars = $('mic').children, v = clamp((db - mic.floor) / 30, 0, 1);
     for (i = 0; i < 3; i++) bars[i].style.transform = 'scaleY(' + clamp(v * (i === 1 ? 1.5 : 1), 0.18, 1) + ')';
     $('mic').classList.toggle('talk', mic.on); bars[3].textContent = mic.on ? 'Following' : 'Waiting for you';
-    if (mic.on) return true;
-    var k = phAt(clock), x = PH[k];
-    return !x.words || (x.pause && clock > phEnd(k) - 1);
+    if (!running) return false;
+    var k = phAt(clock), x = PH[k], end = phEnd(k) - (x.pause ? 1 : 0);
+    if (!x.words) return true;                                  // titles and key messages pass by themselves
+    if (k !== mic.k) { mic.k = k; mic.said = 0; }
+    if (clock >= end) return x.pause || mic.on;                 // the second of a pause mark
+    if (mic.push) return false;
+    var due = (end - x.t) / mic.rate, part = mic.said / due;    // how much of the phrase should have been said by now
+    if (talk) mic.said += dt;
+    if (!mic.on || mic.quiet > 0.25) {
+      var wait = part >= 0.75 ? 0.28 : part >= 0.5 ? 0.45 : part >= 0.3 ? 0.75 : part >= 0.12 ? 1.3 : Infinity;
+      if (mic.quiet >= wait) {                                  // finished: learn the real speed, go on to the next phrase
+        if (part >= 0.3) { voiceRate = mic.rate = clamp(mic.rate * 0.7 + (end - x.t) / Math.max(0.3, mic.said) * 0.3, 0.6, 2.4); }
+        mic.push = end + 0.002 - clock;
+      }
+      return false;
+    }
+    // still talking at the end of a sentence: wait for the pause, but not for ever
+    if (sentenceEnd(k) && clock + dt * mic.rate >= end - 0.02 && part < 1.7) return false;
+    return true;
   }
+  function sentenceEnd(k) { var w = PH[k].words; return k + 1 >= PH.length || PH[k + 1].i !== PH[k].i || PH[k].pause || /[.!?؟:;…]["”)]*$/.test(w[w.length - 1].w); }
   /* ---------- microphone check on the start screen: allow it, see the level, know that it hears you ---------- */
   function voiceBox(kind, text, button) {
     var b = $('vc'); b.hidden = false; b.className = kind; b.children[0].hidden = kind === 'bad' || kind === 'ask'; b.children[1].textContent = text;
@@ -1261,12 +1288,6 @@ function playerMain(DATA) {
     });
   });
   window.addEventListener('pagehide', function () { micOff(); });
-  function settle() {
-    var k = phAt(clock), x = PH[k], e = phEnd(k) - (x.pause ? 1 : 0), p = (clock - x.t) / (e - x.t);
-    if (!x.words) return;
-    if (p > 0.66) { mic.push = Math.max(0, e + (x.pause ? 0 : 0.002) - clock); mic.rate = clamp(mic.rate * (p < 0.9 ? 1.03 : 1), 0.7, 1.5); }
-    else if (p < 0.2 && k > 0) { mic.push = x.t + 0.002 - clock; mic.rate = clamp(mic.rate * 0.97, 0.7, 1.5); }
-  }
   var handTip = false;
   function reallyStart() {
     if (vp.scrollTop < 20 || !t0) { fromTop = vp.scrollTop < 20; t0 = performance.now(); secUsed = []; if (fromTop) { clock = 0; } }   // starting from the top restarts the slot clock
@@ -1274,7 +1295,7 @@ function playerMain(DATA) {
     running = true; last = 0; if (Math.abs(vp.scrollTop - autoY) > 3 || S.view !== 'phrase') clock = tAt(vp.scrollTop); pos = autoY = vp.scrollTop;
     setPlayIcon(true); lockScreen(); showUI(); buzz(15);
     if (byHand() && !handTip) { handTip = true; toast('Tap or press Page Down for the next phrase', 2400); }
-    requestAnimationFrame(frame);
+    rafId = requestAnimationFrame(frame);
   }
   function runCountdown() {
     counting = true; var n = 3;
@@ -1324,7 +1345,7 @@ function playerMain(DATA) {
   function closeResult(top) { $('result').hidden = true; if (top) { t0 = 0; jumpTo(0); } }
   $('rsAgain').addEventListener('click', function () { closeResult(true); start(); });
   $('rsClose').addEventListener('click', function () { closeResult(true); if (DATA.embedded) $('bBack').click(); });
-  function tap() { if (byHand() && running) stepPhrase(1); else toggle(); }   // advancing by hand: a tap is the next phrase
+  function tap() { if (running && S.view === 'phrase' && (byHand() || mic)) { if (mic) mic.push = 0; stepPhrase(1); } else toggle(); }   // advancing by hand: a tap is the next phrase
   function toggle() { if (counting) { micOff(); cancelCountdown(false); } else if (running) stop(); else start(); }
   function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
   $('count').addEventListener('click', function () { micOff(); cancelCountdown(false); });

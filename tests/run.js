@@ -10,11 +10,11 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let failed = 0, passed = 0;
 
-// fake microphone: 2.6 s of syllable-like noise, 1.9 s of quiet room, repeated
+// fake microphone: bursts of syllable-like sound (2.4 s) and quiet room (2.2 s); every second burst is about 23 dB softer
 function speechWav(file) {
-  const R = 16000, n = Math.round(R * 4.5), b = Buffer.alloc(44 + n * 2);
+  const R = 16000, n = Math.round(R * 9.2), b = Buffer.alloc(44 + n * 2);
   b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(R, 24); b.writeUInt32LE(R * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
-  for (let i = 0; i < n; i++) { const t = i / R, on = t < 2.6, env = on ? 0.25 + 0.75 * Math.abs(Math.sin(t * 13)) : 0, v = on ? (Math.sin(t * 880) + Math.sin(t * 1500) * 0.6 + Math.random() - 0.5) * 0.16 * env : 0; b.writeInt16LE(Math.round((v + (Math.random() - 0.5) * 0.002) * 32767), 44 + i * 2); }
+  for (let i = 0; i < n; i++) { const t = i / R, u = t % 4.6, g = t < 4.6 ? 0.16 : 0.011, env = u < 2.4 ? 0.25 + 0.75 * Math.abs(Math.sin(u * 13)) : 0, v = env ? (Math.sin(t * 2200) + Math.sin(t * 5200) * 0.6 + Math.random() - 0.5) * g * env : 0; b.writeInt16LE(Math.round((v + (Math.random() - 0.5) * 0.002) * 32767), 44 + i * 2); }
   fs.writeFileSync(file, b); return file;
 }
 
@@ -103,12 +103,21 @@ const GROUPS = {
     const c = await T.ev(`const {W,d,$}=player();const q=d.querySelector('#rHand [data-v=""]'),v=d.querySelector('#rHand [data-v=voice]');q.click();await sleep(200);const off=$('vc').hidden;
       const real=W.navigator.mediaDevices.getUserMedia.bind(W.navigator.mediaDevices);W.navigator.mediaDevices.getUserMedia=async()=>{throw new W.DOMException('no','NotAllowedError')};v.click();await sleep(300);const no=$('vc').textContent,again=!$('vcGo').hidden;W.navigator.mediaDevices.getUserMedia=real;$('vcGo').click();for(let i=0;i<70&&!$('vc').classList.contains('ok');i++)await sleep(100);const yes=$('vc').textContent;q.click();await sleep(100);const gone=$('vc').hidden;v.click();await sleep(700);return {off,no,again,yes,gone,still:!$('ready').hidden}`);
     T.check('choosing the voice asks at once, explains a refusal, shows that it hears', c.off && /blocking the microphone/.test(c.no) && c.again && /I can hear you/.test(c.yes || '') && c.gone && c.still, c); await T.shot('v2-voice');
-    const v = await T.ev(`const {W,d,$}=player();$('rGo').click();await sleep(500);$('scrub').value=150;$('scrub').dispatchEvent(new W.Event('input'));
-      let talk=0,quiet=0,offFor=0,last=+$('scrub').value,seenOn=false,seenOff=false,dim=false;const t0=performance.now();
-      while(performance.now()-t0<13000){await sleep(60);const on=$('mic').classList.contains('talk'),x=+$('scrub').value,n=x-last;last=x;if(on){seenOn=true;offFor=0;talk+=n;if(d.querySelector('.wd.rd'))dim=true}else{offFor+=60;if(seenOn)seenOff=true;if(offFor>700)quiet+=n}}
-      const lit=d.body.classList.contains('lit'),dash=d.querySelector('#edge .fg').style.strokeDasharray;return {seenOn,seenOff,talk,quiet,dim,lit,dash,mic:!$('mic').hidden}`);
-    T.check('moves while speaking, waits in silence', v.seenOn && v.seenOff && v.talk > 25 && Math.abs(v.quiet) <= v.talk * 0.12, v);
+    // 90 words per minute is far slower than the bursts: the pauses alone must carry the text along, loud or soft
+    const v = await T.ev(`const {W,d,$}=player();$('rGo').click();await sleep(300);$('scrub').value=150;$('scrub').dispatchEvent(new W.Event('input'));
+      let on=false,seenOn=false,ph=$('phNow').textContent,offAt=0,bursts=0,moves=[],dim=false;const t0=performance.now();
+      while(performance.now()-t0<17000){await sleep(40);const now=$('mic').classList.contains('talk'),key=$('phNow').className.includes('key'),p=$('phNow').textContent;if(now&&!on){bursts++}if(!now&&on)offAt=performance.now();on=now;if(d.querySelector('.wd.rd'))dim=true;
+        if(p!==ph){ph=p;if(!key)moves.push([bursts,on?'talk':'quiet',on?0:+((performance.now()-offAt)/1000).toFixed(1)])}}
+      const per={};moves.filter(m=>m[1]==='quiet').forEach(m=>per[m[0]]=(per[m[0]]||0)+1);
+      return {bursts,per,moves,dim,state:$('bPlay').getAttribute('aria-label')+' mic '+!$('mic').hidden+' '+$('toast').textContent+' result '+!$('result').hidden+' at '+$('scrub').value+' vis '+W.document.visibilityState,lit:d.body.classList.contains('lit'),dash:d.querySelector('#edge .fg').style.strokeDasharray}`);
+    const full = Object.keys(v.per).length;
+    T.check('hears loud and soft speech', v.bursts >= 3 && v.bursts <= 5, v);
+    T.check('a pause after a phrase brings the next one, once', full >= v.bursts - 1 && Object.values(v.per).every((n) => n <= 2) && v.moves.filter((m) => m[1] === 'quiet').every((m) => m[2] <= 1.7), v);
     T.check('spoken words step back, time light runs', v.dim && v.lit && parseFloat(v.dash) > 40, v); await T.shot('v2-stage');
+    const wd = await T.ev(`const {W,d,$}=player(),raf=W.requestAnimationFrame;d.querySelector('#shSet .chips[data-k=hand] [data-v=""]').click();await sleep(100);W.requestAnimationFrame=()=>0;await sleep(500);const a=+$('scrub').value;await sleep(2500);const b=+$('scrub').value;W.requestAnimationFrame=raf;await sleep(500);d.querySelector('#shSet .chips[data-k=hand] [data-v=voice]').click();await sleep(700);return [a,b,!$('mic').hidden]`);
+    T.check('keeps moving when the browser stops drawing', wd[1] - wd[0] > 10 && wd[2], wd);
+    const tp = await T.ev(`const {$,vp}=player();const a=$('phNow').textContent;vp.click();await sleep(60);return a!==$('phNow').textContent&&$('bPlay').getAttribute('aria-label')==='Pause'`);
+    T.check('a tap shows the next phrase', tp === true);
     const off = await T.ev(`const {d,$}=player();$('bPlay').click();await sleep(150);const h=$('mic').hidden;$('bBack').click();await sleep(300);return h`);
     T.check('the microphone is off when the text stops', off === true);
     const w = await T.ev(`const ta=id('eText'),hi=id('eHi'),out=[];for(const px of [0,520,390]){document.querySelector('.paper').style.width=px?px+'px':'';await sleep(80);ta.style.height='0px';const a=ta.scrollHeight;ta.style.height='';hi.style.minHeight='0';out.push([a,hi.offsetHeight]);hi.style.minHeight=''}document.querySelector('.paper').style.width='';return out`);
