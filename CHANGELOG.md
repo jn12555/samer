@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1 · 21 December 2026
+- Guided tour: eight short steps in the real app with a sample speech; nothing it shows is saved
+- Start page: one New speech button, backup in a small menu, fewer choices for first-time visitors
+- Editor: Present stands alone; sending, exporting, key messages and text direction are under one menu
+- Before the start: two plain questions (how the text moves, what is shown)
+- On stage: previous and next replace the speed buttons when voice or hand sets the pace; hints no longer cover the text
+- Settings: the six that matter first, the rest under More settings; phrases are the standard view for new users
+- Help folds into short chapters; plain words instead of abbreviations
+
 ## 2.0.2 · 21 December 2026
 - Voice following rebuilt: pauses move the text instead of the clock, so it no longer waits after a finished sentence or runs ahead of one
 - Soft voices are heard: the level is judged against the room and the speaker, in the voice range only

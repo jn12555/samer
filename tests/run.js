@@ -58,7 +58,36 @@ async function session(name, port, run) {
   await sleep(500); try { fs.rmSync(prof, { recursive: true, force: true }); } catch (e) {}
 }
 
+async function tourWalk(T, name) {
+  await T.unlock(); await sleep(300); await T.shot(name + '-home');
+  const before = await T.ev(`const k={};for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(!/samer_toured|offline_ready/.test(n))k[n]=localStorage.getItem(n)}id('tour1').click();return JSON.stringify(Object.entries(k).sort())`);
+  const seen = [];
+  for (let i = 0; i < 8; i++) {
+    for (let k = 0; k < 60; k++) { if (await T.ev(`return !id('tour').classList.contains('moving')&&id('tDots').getAttribute('aria-label')==='Step ${i + 1} of 8'`)) break; await sleep(100); }
+    await sleep(700); await T.shot(name + '-' + (i + 1));
+    seen.push(await T.ev(`const c=id('tCard').getBoundingClientRect(),h=id('tHole').getBoundingClientRect(),plain=id('tour').classList.contains('plain'),W=innerWidth,H=innerHeight;
+      const over=plain?0:Math.max(0,Math.min(c.right,h.right)-Math.max(c.left,h.left))*Math.max(0,Math.min(c.bottom,h.bottom)-Math.max(c.top,h.top));
+      return {t:id('tT').textContent,plain,inside:c.left>=0&&c.top>=0&&c.right<=W&&c.bottom<=H,over:Math.round(over),hole:plain?null:[h.left,h.top,h.width,h.height].map(Math.round),focus:document.activeElement===id('tNext')}`));
+    if (i < 7) await T.ev(`id('tNext').click()`);
+  }
+  T.check('every stop is shown, inside the screen', new Set(seen.map((x) => x.t)).size === 8 && seen.every((x) => x.inside && x.focus), seen);
+  T.check('the card never covers what it explains', seen.every((x) => x.over === 0 && (x.plain || (x.hole[2] > 60 && x.hole[3] > 30))), seen);
+  const end = await T.ev(`id('tBack').click();await sleep(1500);const f=id('player').querySelector('iframe');f.contentWindow.focus();f.focus();await sleep(200);const held=document.activeElement===id('tNext');const back=id('tDots').getAttribute('aria-label');document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await sleep(500);const k={};for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(!/samer_toured|offline_ready/.test(n))k[n]=localStorage.getItem(n)}return {back,held,gone:id('tour').hidden,home:!id('home').hidden,editor:id('editor').hidden,player:id('player').hidden,store:JSON.stringify(Object.entries(k).sort())}`);
+  T.check('back works, Escape leaves, nothing is saved', end.back === 'Step 7 of 8' && end.held && end.gone && end.home && end.editor && end.store === before, { end, before });
+  await T.ev(`id('sample1').click();await sleep(500)`); await T.shot(name + '-editor'); await T.ev(`id('eSet').click();await sleep(200)`); await T.shot(name + '-more');
+  await T.ev(`id('eSend').parentElement.hidden=true;localStorage.setItem('tp_settings_v2',JSON.stringify({countdown:false,hand:'1'}));id('ePresent').click();await sleep(900);player().$('rGo').click();await sleep(500)`); await T.shot(name + '-hand');
+  const fit = await T.ev(`const {W,d,$}=player();const out=[...d.querySelectorAll('#bottom button')].filter(b=>b.offsetWidth).filter(b=>{const r=b.getBoundingClientRect(),p=d.querySelector('#bottom .inner').getBoundingClientRect();return r.left<p.left+4||r.right>p.right-4}).map(b=>b.id);const a=$('phNow').textContent;$('bNext').click();await sleep(200);const b=$('phNow').textContent;$('bPrev').click();await sleep(200);const c=$('phNow').textContent;d.querySelector('#shSet [data-k=hand] [data-v=""]').click();await sleep(200);const out2=[...d.querySelectorAll('#bottom button')].filter(b=>b.offsetWidth).filter(b=>b.getBoundingClientRect().right>d.querySelector('#bottom .inner').getBoundingClientRect().right-4).map(b=>b.id);return {out,out2,next:a!==b,prev:a===c}`);
+  T.check('controls fit the bar, previous and next work', !fit.out.length && !fit.out2.length && fit.next && fit.prev, fit);
+  await T.ev(`player().$('bSet').click();await sleep(600)`); await T.shot(name + '-set');
+  await T.ev(`const {$}=player();$('scrim').click();await sleep(300);$('bBack').click();await sleep(400);id('eBack').click();await sleep(500)`); await T.shot(name + '-lib');
+  const dd = await T.ev(`id('newBtn').click();await sleep(100);const m=id('newBtn').nextElementSibling,r=m.getBoundingClientRect(),o=!m.hidden&&r.left>=0&&r.right<=innerWidth;document.body.click();await sleep(50);return [o,m.hidden]`);
+  T.check('the New speech menu opens on screen and closes', dd[0] && dd[1], dd);
+}
+
 const GROUPS = {
+  // the guided tour: every stop on screen, card never over what it explains, nothing saved
+  tour: async (T) => { await tourWalk(T, 'tour'); },
+  tourPhone: async (T) => { await T.cmd('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }); await tourWalk(T, 'tourp'); },
   // the scroll itself: does every paragraph arrive when it is due?
   play: async (T) => {
     await T.unlock();
@@ -194,8 +223,9 @@ const GROUPS = {
   }
 };
 (async () => {
+  const BASE = 20000 + Math.floor(Math.random() * 100) * 200;   // own ports, so a browser left over from a stopped run is never used
   const t = Date.now(), names = Object.keys(GROUPS).filter((n) => !only.length || only.includes(n));
-  const go = (l) => Promise.all(l.map((n) => session(n, 8810 + Object.keys(GROUPS).indexOf(n), GROUPS[n])));
+  const go = (l) => Promise.all(l.map((n) => session(n, BASE + Object.keys(GROUPS).indexOf(n), GROUPS[n])));
   await go(names.filter((n) => n !== 'voice')); await go(names.filter((n) => n === 'voice'));   // the voice test measures time, so it runs alone
   console.log(`\n${passed} passed, ${failed} failed, ${((Date.now() - t) / 1000).toFixed(0)} s`); process.exit(failed ? 1 : 0);
 })();
