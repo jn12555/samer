@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2 · 21 December 2026
+- Stage view is the standard: text shaped the way it is spoken, one figure at full size, visible pauses, no controls while speaking, and a light that breathes at pauses and warms when rushing
+- The plain phrase view and scrolling text stay available; V switches between Stage and plain phrases
+- The start-page demo, the tour and the help show the Stage view
+- Phrases fit again at once when a phone is turned
+
 ## 2.1.1 · 21 December 2026
 - “About me” is back at the top of the start page
 

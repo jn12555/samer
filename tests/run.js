@@ -86,11 +86,10 @@ async function tourWalk(T, name) {
   T.check('the New speech menu opens on screen and closes', dd[0] && dd[1], dd);
 }
 
-// the Stage view preview in next/: every phrase complete, on screen and in order, nothing else shown while speaking
+// the Stage view: every phrase complete, on screen and in order, nothing else shown while speaking
 async function stageWalk(T, name, w, h, touch) {
-  const at = 'http://localhost:' + T.port + '/next/';
   await T.cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: !!touch });
-  await T.unlock(at); await sleep(1500); await T.shot(name + '-ready');
+  await T.unlock(); await T.ev(`id('sample1').click();localStorage.setItem('tp_settings_v2',JSON.stringify({countdown:false,view:'phrase'}));id('ePresent').click()`); await sleep(1100); await T.shot(name + '-ready');
   const r = await T.ev(`const {W,d,$}=player();d.querySelector('#rHand [data-v="1"]').click();await sleep(100);$('rGo').click();await sleep(700);
     const quiet=d.body.classList.contains('ui-hidden')&&W.getComputedStyle($('bottom')).opacity==='0',out=[],bad=[];
     for(let i=0;i<60&&$('result').hidden;i++){d.getAnimations().forEach(a=>{try{a.finish()}catch(x){}});const e=$('phNow'),q=e.getBoundingClientRect(),n=$('phNext').getBoundingClientRect(),f=parseFloat(W.getComputedStyle(e).fontSize),text=e.textContent.replace(/\\s+/g,' ').trim();
@@ -114,18 +113,18 @@ const GROUPS = {
     for (const [n, word] of [['hero', '300 participants'], ['plain', 'pleasure'], ['next', 'Over the next'], ['end', 'Thank you']]) {
       await T.ev(`const {W,d,$}=player();for(let v=0;v<1000;v+=4){$('scrub').value=v;$('scrub').dispatchEvent(new W.Event('input'));if($('phNow').textContent.replace(/\\s+/g,' ').includes(${JSON.stringify(word)}))break}await sleep(900)`); await T.shot('st-' + n);
     }
-    const v = await T.ev(`const {W,d,$}=player();const a=$('phNow').className;d.dispatchEvent(new W.KeyboardEvent('keydown',{code:'KeyV',bubbles:true}));await sleep(200);const b=$('phNow').className;d.dispatchEvent(new W.KeyboardEvent('keydown',{code:'KeyV',bubbles:true}));await sleep(100);return [a,b,$('phNow').className,localStorage.getItem('tp_settings_v2')]`);
-    T.check('V compares with the phrase view, own settings stay untouched', / st/.test(v[0]) && !/ st/.test(v[1]) && / st/.test(v[2]) && v[3] === null, v);
+    const v = await T.ev(`const {W,d,$}=player();if($('bPlay').getAttribute('aria-label')==='Pause')$('bPlay').click();if(!$('result').hidden)$('rsClose').click();await sleep(200);id('player').hidden&&(id('ePresent').click(),await sleep(900));return await (async()=>{const {W,d,$}=player();if(!$('ready').hidden)$('rBrowse').click();await sleep(200);const a=$('phNow').className;d.dispatchEvent(new W.KeyboardEvent('keydown',{code:'KeyV',bubbles:true}));await sleep(200);const b=$('phNow').className;d.dispatchEvent(new W.KeyboardEvent('keydown',{code:'KeyV',bubbles:true}));await sleep(100);return [a,b,$('phNow').className,JSON.parse(localStorage.getItem('tp_settings_v2')).v]})()`);
+    T.check('V compares with the phrase view; a view chosen now is kept', / st/.test(v[0]) && !/ st/.test(v[1]) && / st/.test(v[2]) && v[3] === 3, v);
   },
   // Arabic, dates and years, the pause line, and the light that breathes at a pause and warms when rushing
   stageMore: async (T) => {
-    await T.unlock('http://localhost:' + T.port + '/next/'); await sleep(1200);
-    const open = async (text) => { await T.ev(`if(!id('player').hidden){player().$('bBack').click();await sleep(400)}if(!id('editor').hidden){id('eBack').click();await sleep(300)}id('blank2').click();await sleep(200)`); await T.cmd('Input.insertText', { text }); await sleep(900); await T.ev(`localStorage.setItem('tp_settings_stage',JSON.stringify({countdown:false,view:'stage',hand:''}));id('ePresent').click();await sleep(1000)`); };
+    await T.unlock();
+    const open = async (text) => { await T.ev(`if(!id('player').hidden){player().$('bBack').click();await sleep(400)}if(!id('editor').hidden){id('eBack').click();await sleep(300)}id('blank2').click();await sleep(200)`); await T.cmd('Input.insertText', { text }); await sleep(900); await T.ev(`localStorage.setItem('tp_settings_v2',JSON.stringify({countdown:false,view:'stage',v:3,hand:''}));id('ePresent').click();await sleep(1000)`); };
     const find = (w) => `for(let v=0;v<1000;v+=3){$('scrub').value=v;$('scrub').dispatchEvent(new W.Event('input'));if($('phNow').textContent.replace(/\\s+/g,' ').includes(${JSON.stringify(w)}))break}`;
     await open('Good morning.\nOn 15 October 2026 the group met in Newtown for the first time.\nWe had 12 villages, and US$ 3 million to begin with. //\nToday the picture is **entirely** different, and we should be proud of it.');
     const h = await T.ev(`const {W,d,$}=player();$('rGo').click();await sleep(300);const seen={};${find('October')}seen.date=(d.querySelector('.hero')||{}).textContent||'';${find('million')}seen.cash=(d.querySelector('.hero')||{}).textContent||'';await sleep(700);seen.beat=$('phBeat').offsetWidth;return seen`); await T.shot('st-beat');
     T.check('dates are left alone, amounts stay together, the pause line shows', h.date === '' && h.cash.trim() === 'US$ 3 million' && h.beat > 100, h);
-    const p = await T.ev(`const {W,d,$}=player();let rest=false,breathe=false,shrunk=false;for(let i=0;i<160&&!rest;i++){await sleep(40);rest=d.body.classList.contains('rest')}await sleep(450);breathe=d.body.classList.contains('breathe');shrunk=$('phBeat').getBoundingClientRect().width<$('phBeat').offsetWidth*.8;return {rest,breathe,shrunk}`); await T.shot('st-rest');
+    const p = await T.ev(`const {W,d,$}=player();let rest=false,breathe=false,shrunk=false;for(let i=0;i<160&&!rest;i++){await sleep(40);rest=d.body.classList.contains('rest')}await sleep(450);breathe=d.body.classList.contains('breathe');shrunk=$('phBeat').getBoundingClientRect().width<$('phBeat').offsetWidth*.8;$('bPlay').click();return {rest,breathe,shrunk}`);
     T.check('at a pause mark the light breathes and the line runs down', p.rest && p.breathe && p.shrunk, p);
     const q = await T.ev(`const {W,d,$}=player();d.querySelector('#shSet .chips[data-k=hand] [data-v="1"]').click();$('scrub').value=0;$('scrub').dispatchEvent(new W.Event('input'));if($('bPlay').getAttribute('aria-label')==='Play')$('bPlay').click();const go=()=>d.dispatchEvent(new W.KeyboardEvent('keydown',{code:'PageDown',bubbles:true,cancelable:true}));let rush=false;for(let i=0;i<4;i++){await sleep(700);go();await sleep(60);rush=rush||d.body.classList.contains('rush')}return rush`);
     T.check('rushing warms the light', q === true, q);
@@ -164,7 +163,7 @@ const GROUPS = {
     const b = await T.ev(`const f=(t,r)=>samerPhrases(t,r).map(x=>x.words.map(w=>w.w).join(' '));return [f('I thank the Ministry of Culture, Forests and Rivers of Sampleland for opening its doors to everyone.'),f('Three years ago in Newtown, the first meeting of this group brought together more than 300 participants from 50 countries.'),f('They want **real encounters**. // Then we listen.'),f('It grew by 1.5 per cent, said Dr. Smith.')]`);
     T.check('names and figures are not split', !b[0].some((x) => /(Culture,|Forests)$/.test(x)) && b[1].some((x) => /300 participants/.test(x)) && b[1].every((x) => !/300$/.test(x)), b);
     T.check('pause marks end a phrase, decimals and titles do not', b[2].join('|') === 'They want real encounters.|Then we listen.' && b[3].join(' ').includes('Dr. Smith') && !b[3].some((x) => /(1\\.|Dr\\.)$/.test(x)), b.slice(2));
-    await T.ev(`id('sample1').click();localStorage.setItem('tp_settings_v2',JSON.stringify({wpm:240,countdown:false,view:'phrase'}));id('ePresent').click()`); await sleep(1100); await T.shot('ready');
+    await T.ev(`id('sample1').click();localStorage.setItem('tp_settings_v2',JSON.stringify({wpm:240,countdown:false,view:'phrase',v:3}));id('ePresent').click()`); await sleep(1100); await T.shot('ready');
     const a = await T.ev(`const {W,$}=player(),say=()=>$('phNow').textContent,seen=[say()],at=[0];$('rGo').click();const t0=W.performance.now();while(seen.length<7&&W.performance.now()-t0<15000){await Promise.race([new Promise(r=>W.requestAnimationFrame(r)),sleep(100)]);if(say()!==seen[seen.length-1]){seen.push(say());at.push(+((W.performance.now()-t0)/1000).toFixed(2))}}$('bPlay').click();return {seen,at}`);
     T.check('phrases run on time from the first one', /^Welcome Remarks/.test(a.seen[0]) && a.seen[1] === 'Excellencies,' && Math.abs(a.at[1] - 2.5) < 0.3 && Math.abs(a.at[2] - 3.7) < 0.3, a); await T.shot('phrase');
     const h = await T.ev(`const {W,d,$,vp}=player();d.querySelector('#shSet .chips[data-k=hand] [data-v="1"]').click();$('scrub').value=0;$('scrub').dispatchEvent(new W.Event('input'));await sleep(200);$('bPlay').click();await sleep(700);const first=$('phNow').textContent;await sleep(2600);const stays=first===$('phNow').textContent;const all=[];let bad=0;
@@ -178,7 +177,7 @@ const GROUPS = {
   // the text follows the voice, time light, start page, coloured editor
   voice: async (T) => {
     await T.unlock();
-    await T.ev(`id('sample1').click();const s=id('eSlot');s.value=3;s.dispatchEvent(new Event('input'));localStorage.setItem('tp_settings_v2',JSON.stringify({wpm:90,countdown:false,view:'phrase',hand:'voice'}));await sleep(600);id('ePresent').click()`); await sleep(1000); await T.shot('v2-ready');
+    await T.ev(`id('sample1').click();const s=id('eSlot');s.value=3;s.dispatchEvent(new Event('input'));localStorage.setItem('tp_settings_v2',JSON.stringify({wpm:90,countdown:false,view:'phrase',v:3,hand:'voice'}));await sleep(600);id('ePresent').click()`); await sleep(1000); await T.shot('v2-ready');
     const c = await T.ev(`const {W,d,$}=player();const q=d.querySelector('#rHand [data-v=""]'),v=d.querySelector('#rHand [data-v=voice]');q.click();await sleep(200);const off=$('vc').hidden;
       const real=W.navigator.mediaDevices.getUserMedia.bind(W.navigator.mediaDevices);W.navigator.mediaDevices.getUserMedia=async()=>{throw new W.DOMException('no','NotAllowedError')};v.click();await sleep(300);const no=$('vc').textContent,again=!$('vcGo').hidden;W.navigator.mediaDevices.getUserMedia=real;$('vcGo').click();for(let i=0;i<70&&!$('vc').classList.contains('ok');i++)await sleep(100);const yes=$('vc').textContent;q.click();await sleep(100);const gone=$('vc').hidden;v.click();await sleep(700);return {off,no,again,yes,gone,still:!$('ready').hidden}`);
     T.check('choosing the voice asks at once, explains a refusal, shows that it hears', c.off && /blocking the microphone/.test(c.no) && c.again && /I can hear you/.test(c.yes || '') && c.gone && c.still, c); await T.shot('v2-voice');

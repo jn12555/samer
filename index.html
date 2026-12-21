@@ -427,7 +427,7 @@ html.unlocked #gate{display:none}
 
       <h3>Credits</h3>
       <p>Designed and made by JN. © 2026 · All rights reserved.</p>
-      <p class="muted">Version 2.1.1 · December 2026</p>
+      <p class="muted">Version 2.2 · December 2026</p>
       <button class="btn" id="lockBtn" hidden>🔒 Lock Samer on this device</button>
     </section>
 
@@ -458,14 +458,21 @@ html.unlocked #gate{display:none}
       <table class="syntax">
         <tr><td>Tap text · Space</td><td>Play / pause. A tap shows the next phrase when your voice or your hand sets the pace</td></tr>
         <tr><td>↑ ↓ · − +</td><td>Speed ±10 words per minute</td></tr>
-        <tr><td>← →</td><td>Previous / next section, or phrase in the phrase view</td></tr>
+        <tr><td>← →</td><td>Previous / next phrase (in the scrolling view: section)</td></tr>
         <tr><td>Clicker: Page Down / Page Up</td><td>Play/pause · back a little. When you advance the phrases: next · previous phrase</td></tr>
+        <tr><td>V</td><td>Switch between the Stage view and the plain phrase view</td></tr>
         <tr><td>M · F · Esc</td><td>Mirror · fullscreen · back</td></tr>
         <tr><td>Pinch · Aa</td><td>Text size · all settings (theme, font, reading band, countdown, time slot, <b>Measure my speaking pace</b>)</td></tr>
       </table>
-      <p><b>Two views:</b> choose <b>Scrolling text</b> or <b>One phrase at a time</b> on the start screen of a speech, or under Aa. In the phrase view each sentence is broken where a speaker would breathe, with the next phrase shown below. Phrases run at your pace, follow your voice, or you advance them yourself by tap, arrow key or clicker; swipe or move the mouse to see the controls. A pause mark <code>//</code> always ends a phrase, so use it to place a break by hand.</p>
+      <p><b>Three views:</b> choose one on the start screen of a speech, or under Aa.</p>
+      <ul>
+        <li><b>Stage</b> (standard): one phrase at a time, shaped the way it is spoken. Small words are light, important words bold, and one figure stands alone. A short line under the phrase means a breath, a long one a full pause. There are no buttons while you speak: move the mouse to the top or bottom edge, or swipe, to see them.</li>
+        <li><b>One phrase:</b> the same phrases in plain type, with the controls closer at hand.</li>
+        <li><b>Scrolling:</b> the whole text moving steadily, like a classic teleprompter.</li>
+      </ul>
+      <p>Each sentence is broken where a speaker would breathe. A pause mark <code>//</code> always ends a phrase, so use it to place a break by hand. The bold words follow simple rules; to stress a word yourself, mark it with <b>Emphasis</b> in the editor.</p>
       <p><b>With my voice:</b> I move while you speak and wait when you pause, in any language. I only measure how loud the microphone is, on your device. Nothing is recorded, stored or sent, and the microphone is off as soon as the text stops. When you choose it, your browser asks for the microphone once, and the start screen shows whether I can hear you. If the browser blocks it, click the symbol to the left of the web address and set Microphone to Allow. It works best with the microphone near you and little noise from the room. I learn how you sound, how noisy the room is and how fast you speak. Your pauses move the text: finish a phrase, stop briefly, and the next one appears. At the end of a sentence I wait for that pause. If I ever miss you, a tap or your clicker shows the next phrase.</p>
-      <p><b>The light around the edge</b> fills with your time slot. Yellow means on time, red means you are running over.</p>
+      <p><b>The light around the edge</b> fills with your time slot. Yellow means on time, red means you are running over. In the Stage view it also breathes slowly when it is time to pause and turns orange when you rush, if your voice or your hand sets the pace.</p>
       <p><b>After the speech</b> I show your time, how it fits the slot and the time per section. If you advanced the phrases yourself, I also work out your own speaking pace.</p>
       <p>The top bar shows the current and next section, time left and, with a time slot, whether you are <span class="ok">on time</span>, <span class="over">over</span> or have time <span class="spare">spare</span>. The slot clock starts when you press play, includes pauses and stops at the end of the speech.</p>
       <p><b>Pace:</b> every paragraph gets the time its words need, so short lines pass quickly and long ones slowly. Titles and key messages are not timed as speech. To set your own speed, open <b>Aa → Measure my speaking pace</b> and read a passage aloud.</p>
@@ -610,6 +617,21 @@ body.ui-hidden #top{transform:translateY(-105%);opacity:0;pointer-events:none}
 .pnow.key::before{content:"KEY MESSAGE · FOR YOU ONLY";display:block;font-size:14px;letter-spacing:.08em;font-weight:800;color:var(--accent);margin-bottom:.5em}
 .pnext{margin-top:1.1em;font-size:clamp(18px,2.3vw,32px);line-height:1.4;font-weight:500;opacity:.5;min-height:2.8em;max-width:44em}
 .stp{display:none;gap:6px}.stp .btn{font-size:28px;font-weight:500;padding-bottom:4px}body.step .stp{display:flex}body.step .spd{display:none}.spd small{font-size:inherit}@media(max-width:560px){.spd small{display:none}.spd span{min-width:34px!important}}@media(max-width:380px){.controls .btn:not(.play){width:38px!important;height:42px!important}.controls .btn.play{width:54px!important;height:54px!important}.tl{min-width:56px!important}}body.phr #toast{top:auto;bottom:190px}body.phr #bRew{display:none}#top #tTime{display:none}
+#phBeat{display:none}#halo{display:none}
+body.stage #phrase{padding:max(6vh,34px) max(var(--gutter),6vw) max(5vh,30px)}
+body.stage.demo #phrase{padding:76px 26px 158px}body.stage.tour #phrase{padding-bottom:275px}@media(max-width:560px){body.stage.tour #phrase{padding-bottom:330px}}body.stage .pin{width:100%;max-width:none;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
+body.stage .pnow{align-self:center}body.stage .pnow.key{max-width:34em}
+.pnow.st{animation:none;line-height:1.08;letter-spacing:-.03em;font-weight:640;white-space:nowrap}[dir=rtl] .pnow.st{line-height:1.4;letter-spacing:0;font-weight:500}
+.st .lo{font-weight:400;letter-spacing:-.02em}.st .la{font-weight:860}.st .em{font-weight:900;color:var(--accent)}.st .nu{font-weight:800;color:var(--accent)}[dir=rtl] .st .la,[dir=rtl] .st .em,[dir=rtl] .st .nu,[dir=rtl] .st .hero{font-weight:800}
+.st .hero{font-size:1.75em;line-height:.99;font-weight:880;letter-spacing:-.045em;color:var(--accent);font-variant-numeric:lining-nums}[dir=rtl] .st .hero{line-height:1.25;letter-spacing:0}
+.st .br{margin-top:.14em}.st .wd{transition:opacity .35s}.st .wd.rd{opacity:.3}
+body.stage #phBeat{display:block;height:5px;border-radius:3px;background:var(--accent);margin-bottom:16px;transform-origin:0 50%;font-size:clamp(18px,2.3vw,32px)}body.stage[data-rtl] #phBeat,[dir=rtl] #phBeat{transform-origin:100% 50%}
+body.stage .pnext{margin:0;max-width:none;min-height:0;height:2.8em;overflow:hidden;opacity:.42}
+body.rest .st{opacity:.14;transition:opacity .4s}
+body.stage #mic{display:none}body.stage #top,body.stage #bottom{transition:opacity .3s,transform .3s}
+body.stage #halo{display:block;position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity 1.2s,box-shadow 1.2s;box-shadow:inset 0 0 90px 6px rgba(255,190,70,.55)}
+body.stage.lit #halo{opacity:.16}body.stage.breathe #halo{animation:breathe 4s ease-in-out infinite}body.stage.rush #halo{opacity:.85;box-shadow:inset 0 0 120px 14px rgba(255,122,40,.75)}body.stage.rush #edge .fg{stroke:#ff8a3d}body.stage.late #halo{box-shadow:inset 0 0 110px 8px rgba(255,90,75,.6)}
+@keyframes breathe{0%,100%{opacity:.14}45%{opacity:.75}}@media (prefers-reduced-motion:reduce){body.stage.breathe #halo{animation:none;opacity:.5}}
 body.phr #viewport{opacity:0}body.phr #guide{opacity:0}
 .rv{display:grid;gap:10px}.rv .chips button{font-size:15px;min-height:46px}.rv [hidden]{display:none}
 .chips [hidden]{display:none}
@@ -707,7 +729,7 @@ button:focus-visible,input:focus-visible,.sw:focus-visible{outline:3px solid var
 </svg>
 
 <div id="viewport"><div id="text"></div></div>
-<div id="phrase" aria-live="polite" hidden><div class="pin"><div class="pnow" id="phNow"></div><div class="pnext" id="phNext"></div></div></div>
+<div id="phrase" aria-live="polite" hidden><div class="pin"><div class="pnow" id="phNow"></div><div class="pfoot"><i id="phBeat"></i><div class="pnext" id="phNext"></div></div></div></div>
 <div id="guide"><i class="r"></i><i class="l"></i></div>
 
 <div id="top">
@@ -730,6 +752,7 @@ button:focus-visible,input:focus-visible,.sw:focus-visible{outline:3px solid var
 </div></div>
 
 <svg id="edge" aria-hidden="true"><rect class="bg"/><rect class="fg" pathLength="1000"/></svg>
+<div id="halo" aria-hidden="true"></div>
 <div id="mic" hidden><i></i><i></i><i></i><span></span></div>
 <div id="ready"><div class="rc">
   <div class="rl"><div class="rt" id="rTitle" dir="auto"></div><div class="rm" id="rMeta"></div><div class="rs" id="rSlot"></div>
@@ -743,7 +766,7 @@ button:focus-visible,input:focus-visible,.sw:focus-visible{outline:3px solid var
       <button data-v="1"><b>By hand</b><span>You tap, press an arrow key or use a clicker</span></button></div>
     <div id="vc" role="status" hidden><div class="vm"><i></i></div><p></p><button class="pbtn" id="vcGo">Allow the microphone</button></div>
     <h3>What should you see?</h3>
-    <div class="chips" data-k="view"><button data-v="phrase">One phrase at a time</button><button data-v="scroll">Scrolling text</button></div>
+    <div class="chips" data-k="view"><button data-v="stage">Stage</button><button data-v="phrase">One phrase</button><button data-v="scroll">Scrolling</button></div>
   </div>
 </div></div>
 <div id="result" role="dialog" aria-modal="true" aria-labelledby="rsTitle" hidden><div class="pc">
@@ -766,7 +789,7 @@ button:focus-visible,input:focus-visible,.sw:focus-visible{outline:3px solid var
 <div class="sheet" id="shSec" role="dialog" aria-label="Sections" tabindex="-1"><div class="grab"></div><h2>Sections</h2><div id="secList"></div></div>
 
 <div class="sheet" id="shSet" role="dialog" aria-label="Settings" tabindex="-1"><div class="grab"></div><h2>Settings</h2>
-  <div class="row"><label>View</label><div class="chips" data-k="view"><button data-v="scroll">Scrolling</button><button data-v="phrase">Phrases</button></div></div>
+  <div class="row"><label>View</label><div class="chips" data-k="view"><button data-v="stage">Stage</button><button data-v="phrase">Phrases</button><button data-v="scroll">Scrolling</button></div></div>
   <div class="row" id="handRow"><label>Moves</label><div class="chips" data-k="hand"><button data-v="">By itself</button><button data-v="voice">With my voice</button><button data-v="1">By hand</button></div></div>
   <div class="row"><label>Text size</label><input type="range" data-k="fs" min="24" max="100" step="2"><span class="val" data-v="fs"></span></div>
   <div class="row"><label>Theme</label><div class="chips" data-k="theme"><button data-v="dark">Dark</button><button data-v="amber">Amber</button><button data-v="light">Light</button></div></div>
@@ -929,9 +952,10 @@ function playerMain(DATA) {
 
   /* ---------- settings ---------- */
   var SKEY = DATA.tour ? 'tp_settings_tour' : DATA.demo ? 'tp_settings_demo' : 'tp_settings_v2';   // the landing-page demo never touches real settings
-  var D = { fs: DATA.demo ? 26 : 40, lh: rtl ? 1.8 : 1.55, gutter: 20, guide: DATA.demo ? 38 : 34, theme: 'dark', font: 'sans', view: DATA.demo ? 'scroll' : 'phrase', hand: '', edge: true, glow: true, mirror: false, focus: true, guideOn: true, countdown: true, wpm: rtl ? 110 : 130 };
+  var D = { fs: DATA.demo ? 26 : 40, lh: rtl ? 1.8 : 1.55, gutter: 20, guide: DATA.demo ? 38 : 34, theme: 'dark', font: 'sans', v: 3, view: 'stage', hand: '', edge: true, glow: true, mirror: false, focus: true, guideOn: true, countdown: true, wpm: rtl ? 110 : 130 };
   var S = {};
   try { S = JSON.parse((DATA.tour ? '{"countdown":false}' : localStorage.getItem(SKEY)) || '{}') || {}; } catch (e) { S = {}; }
+  if (S.v !== 3) { S.v = 3; S.view = 'stage'; }   // since 2.2 the stage view is the standard; a view chosen after that is kept
   Object.keys(D).forEach(function (k) { if (!(k in S)) S[k] = D[k]; });
   delete S.speed;
   if (typeof S.wpm !== 'number' || !isFinite(S.wpm)) S.wpm = D.wpm;
@@ -941,7 +965,7 @@ function playerMain(DATA) {
   var KT = [0, 1], KY = [0, 1], KM = [1, 1];        // timeline: seconds -> scroll position, with a smooth slope at each paragraph
   if (['dark', 'amber', 'light'].indexOf(S.theme) < 0) S.theme = 'dark';
   if (['sans', 'serif'].indexOf(S.font) < 0) S.font = 'sans';
-  if (S.view !== 'phrase') S.view = 'scroll';
+  if (['phrase', 'scroll', 'stage'].indexOf(S.view) < 0) S.view = 'stage';
   if (['', 'voice', '1'].indexOf(S.hand) < 0) S.hand = '';
   function persist() { if (DATA.tour) return; try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -995,12 +1019,14 @@ function playerMain(DATA) {
     });
   }
   function phAt(s) { var k = 0; while (k < PH.length - 1 && PH[k + 1].t <= s + 0.0005) k++; return k; }
-  function byHand() { return S.view === 'phrase' && S.hand === '1'; }
+  function byHand() { return S.view !== 'scroll' && S.hand === '1'; }
   function phText(x) { return x.words ? x.words.map(function (k) { return k.w; }).join(' ') : String(DATA.paras[x.i].text).replace(/\*\*/g, ''); }
   function drawPhrase(force) {
-    if (S.view !== 'phrase') return;
-    var k = phAt(clock); if (k === phShown && !force) return; phShown = k;
+    if (S.view === 'scroll') return;
+    var k = phAt(clock); if (k === phShown && !force) return; var was = phShown; phShown = k; if (!force) tempo(was, k);
     var x = PH[k], old = $('phNow'), el = document.createElement('div');   // a new node restarts the short fade
+    if (S.view === 'stage' && x.type !== 'key') { drawStage(k, was); return; }
+    $('phBeat').style.width = '0';
     el.id = 'phNow'; el.className = 'pnow' + (x.type && x.type !== 'p' ? ' ' + x.type : '');
     if (!x.words) el.textContent = phText(x);
     else {
@@ -1022,6 +1048,97 @@ function playerMain(DATA) {
     f = Math.max(f, Math.min(38, innerWidth * 0.1) * S.fs / D.fs);
     for (i = 0; i < 16; i++) { box.style.setProperty('--pf', f.toFixed(1) + 'px'); if (el.offsetHeight <= room && el.scrollWidth <= el.clientWidth + 1) break; f *= 0.92; }
   }
+  /* ---------- stage view: the text shaped the way it is spoken ----------
+     Small words are lighter, words that carry meaning heavier, and the last of them in a phrase heaviest, because
+     that is where the voice lands. One figure per phrase stands alone at full size. Lines break where the sense
+     does. The line under the phrase is the pause that follows: none, a breath, or a full stop for a pause mark. */
+  var SMALL = rtl ? /^[وفبل]?(في|من|إلى|على|عن|مع|بين|عبر|منذ|أن|إن|هذا|هذه|التي|الذي|الذين|ما|لا|كما|قد|كل|أو|ثم|هو|هي)$/
+    : /^(the|a|an|of|to|in|on|at|for|from|with|by|and|or|but|our|your|their|its|his|her|my|this|that|these|those|is|are|was|were|be|been|it|as|we|you|they|i|he|she|will|can|have|has|had|than|so|if|into|over|about|who|which|not|do|does|more|us|them|there|here|would|could|should|may|also|very|just|only|when|where|while|how|what)$/i;
+  var MONTH = /^(january|february|march|april|may|june|july|august|september|october|november|december|يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر)$/i;
+  var UNIT = /^(%|٪|percent|million|billion|trillion|thousand|hundred|مليون|مليار|ألف)$/i, CASH = /^(USD|US\$|EUR|GBP|\$|€|£)$/;
+  function bare(w) { return w.replace(/^[("“”'«]+|[.,;:!?،؛؟)"”'»]+$/g, ''); }
+  function heroOf(tk) {   // the one figure worth the whole stage: with a unit first, then the largest; never a year or a date
+    var best = null;
+    tk.forEach(function (x, i) {
+      var b = bare(x.w), m = /^(?:USD|US\$|\$|€|£)?([\d٠-٩][\d٠-٩.,]*)(%|٪)?$/.exec(b); if (!m) return;
+      var from = i, to = i + 1, unit = !!m[2] || /^\D/.test(b);
+      var v = +m[1].replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; }).replace(/,/g, '');
+      if (i && CASH.test(tk[i - 1].w)) { from--; unit = true; }
+      while (to < tk.length && UNIT.test(bare(tk[to].w)) && !/[,.;:]$/.test(tk[to - 1].w)) { to++; unit = true; }
+      if (!unit && ((v >= 1900 && v < 2100 && !/,/.test(m[1])) || v < 10)) return;
+      if ((tk[i + 1] && MONTH.test(bare(tk[i + 1].w))) || (i && MONTH.test(bare(tk[i - 1].w)))) return;
+      var s = (unit ? 1e15 : 0) + (v || 0); if (!best || s > best.s) best = { a: from, b: to, s: s };
+    });
+    return best;
+  }
+  function breakRows(tk, a, b, want) {   // lines of about the same length that end where the sense does
+    var best = [0], from = [0], n = b - a, i, j;
+    for (i = 1; i <= n; i++) {
+      best[i] = 1e9; var len = -1;
+      for (j = i - 1; j >= 0; j--) {
+        len += tk[a + j].w.length + 1; if (len > want * 1.35 && j < i - 1) break;
+        var end = tk[a + i - 1], c = best[j] + Math.pow((len - want) / want, 2) + (len > want ? 0.5 : 0);
+        if (i < n) c += end.brk ? -4 : /[,،;:]$/.test(end.w) ? -0.25 : SMALL.test(bare(end.w)) ? 0.6 : 0.12;
+        if (i < n && /^[^\p{L}\p{N}]+$/u.test(tk[a + i].w)) c += 3;   // no line starts with a lone dot or dash
+        for (var q = j; q < i - 1; q++) if (tk[a + q].brk) c += 9;
+        if (c < best[i]) { best[i] = c; from[i] = j; }
+      }
+    }
+    var out = []; for (i = n; i > 0; i = from[i]) out.unshift([a + from[i], a + i]); return out;
+  }
+  function drawStage(k, was) {
+    var x = PH[k], old = $('phNow'), next = $('phNext'), box = $('phrase'), i, tk = [];
+    if (x.words) tk = x.words; else phText(x).split('\n').forEach(function (l) { l.split(/\s+/).filter(Boolean).forEach(function (w) { tk.push({ w: w }); }); if (tk.length) tk[tk.length - 1].brk = true; });
+    var hero = x.words && x.type !== 'head' ? heroOf(tk) : null, land = -1;
+    for (i = tk.length - 1; i >= 0 && land < 0; i--) if (!SMALL.test(bare(tk[i].w)) && !(hero && i >= hero.a && i < hero.b)) land = i;
+    if (tk.length < 3) land = -1;
+    var flip = k === was + 1 && next.textContent && next.getBoundingClientRect(), small = parseFloat(getComputedStyle(next).fontSize);
+    // the next phrase first: its height decides how much room there is
+    var nx = PH[k + 1], sense = !nx ? 0 : x.pause ? 3 : nx.i !== x.i ? 2 : sentenceEnd2(x) ? 1 : 0;
+    next.textContent = nx && nx.type !== 'key' ? phText(nx).replace(/\n/g, ' ') : '';
+    $('phBeat').style.width = [0, 1.6, 3.2, 8][sense] + 'em'; $('phBeat').style.transform = '';
+    var cs = getComputedStyle(box), H = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - next.parentNode.offsetHeight - 8, W = old.parentNode.clientWidth, lh = rtl ? 1.4 : 1.08, BIG = 1.75;
+    var cap = Math.min(innerWidth * 0.1 + 14, innerHeight * 0.185, 170) * S.fs / D.fs, pick = null;
+    for (var want = 6; want <= 40; want += 2) {
+      var rows = hero ? (hero.a ? breakRows(tk, 0, hero.a, want) : []).concat([[hero.a, hero.b, true]], hero.b < tk.length ? breakRows(tk, hero.b, tk.length, want) : []) : breakRows(tk, 0, tk.length, want);
+      var wide = 0, high = 0; rows.forEach(function (q) { var l = -1; for (var m = q[0]; m < q[1]; m++) l += tk[m].w.length + 1; wide = Math.max(wide, l * (q[2] ? BIG : 1)); high += lh * (q[2] ? BIG * 0.92 : 1); });
+      var f = Math.min(cap, W / (wide * 0.56), H / high), score = f * (1 - 0.035 * rows.length);
+      if (!pick || score > pick.score) pick = { rows: rows, f: f, score: score };
+    }
+    var el = document.createElement('div'); el.id = 'phNow'; el.className = 'pnow st' + (x.type && x.type !== 'p' ? ' ' + x.type : ''); WD = [];
+    pick.rows.forEach(function (q, n) {
+      var row = document.createElement('div'); row.className = 'rw' + (q[2] ? ' hero' : ''); if (n && /[,،;:]$/.test(tk[q[0] - 1].w)) row.className += ' br';
+      for (var m = q[0]; m < q[1]; m++) {
+        if (m > q[0]) row.appendChild(document.createTextNode(' '));
+        var s = document.createElement('span'), b = bare(tk[m].w);
+        s.className = 'wd' + (tk[m].em ? ' em' : q[2] ? '' : /\d|[٠-٩]/.test(b) ? ' nu' : m === land ? ' la' : tk.length > 2 && SMALL.test(b) ? ' lo' : ''); s.textContent = tk[m].w; row.appendChild(s); WD.push(s);
+      }
+      el.appendChild(row); el.appendChild(document.createTextNode(' '));
+    });
+    old.parentNode.replaceChild(el, old);
+    var fit = pick.f; for (i = 0; i < 20; i++) { box.style.setProperty('--pf', fit.toFixed(1) + 'px'); if (el.offsetHeight <= H + 1 && el.scrollWidth <= el.clientWidth + 1) break; fit *= 0.95; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !el.animate) return;
+    if (flip && flip.height) {   // the waiting phrase rises and becomes the spoken one
+      var to = el.getBoundingClientRect(); el.style.transformOrigin = (rtl ? '100%' : '0') + ' 0';
+      el.animate([{ transform: 'translateY(' + (flip.top - to.top).toFixed(1) + 'px) scale(' + (small / fit).toFixed(3) + ')', opacity: 0.45 }, { transform: 'none', opacity: 1 }], { duration: 360, easing: 'cubic-bezier(.2,.85,.25,1)' });
+    }
+    next.animate([{ opacity: 0 }, { opacity: getComputedStyle(next).opacity }], { duration: 420, delay: 120, fill: 'backwards' });
+  }
+  function sentenceEnd2(x) { return x.words && /[.!?؟:;…]["”)]*$/.test(x.words[x.words.length - 1].w); }
+  /* the light as a coach: breathing means pause, warm means too fast. Speed is measured only when the speaker sets the pace */
+  var TP = { at: 0, words: 0, secs: 0 };
+  function tempo(was, k) {
+    var now = performance.now(), x = PH[was], d = (now - TP.at) / 1000;
+    if (running && (mic || byHand()) && x && x.words && k === was + 1 && x.n >= 3 && d > 0.25 && d < 20) { TP.words = TP.words * 0.6 + x.n; TP.secs = TP.secs * 0.6 + d - (x.pause ? Math.min(1, d / 2) : 0); }
+    else if (k !== was + 1) TP.words = TP.secs = 0;
+    TP.at = now;
+  }
+  function coach() {
+    var st = S.view === 'stage' && running && !readyOn, k = phShown, x = PH[k], end = x ? phEnd(k) : 0, resting = st && x && x.pause && !byHand() && clock > end - 1;
+    var rush = st && (mic || byHand()) && TP.words > 11 && TP.words / TP.secs * 60 > (rtl ? 150 : 175);
+    body.classList.toggle('breathe', !!(resting || (st && mic && !mic.on && mic.quiet > 0.3))); body.classList.toggle('rush', !!rush); body.classList.toggle('rest', !!resting);
+    if (resting) $('phBeat').style.transform = 'scaleX(' + clamp(end - clock, 0, 1).toFixed(3) + ')';
+  }
   var WD = [];
   function wrapWords(root) {   // one span per word, so words can step back once they are spoken
     Array.prototype.slice.call(root.childNodes).forEach(function (n) {
@@ -1036,7 +1153,7 @@ function playerMain(DATA) {
   }
   function phEnd(k) { return k + 1 < PH.length ? PH[k + 1].t : duration(); }
   function dimSpoken() {
-    var k = phShown, x = PH[k], live = S.view === 'phrase' && S.glow && !byHand() && running && x && x.words;
+    var k = phShown, x = PH[k], live = S.view !== 'scroll' && S.glow && !byHand() && running && x && x.words;
     var talk = x ? phEnd(k) - x.t - (x.pause ? 1 : 0) : 1, n = live ? Math.floor((clock - x.t) / talk * WD.length) : 0;
     WD.forEach(function (w, j) { w.classList.toggle('rd', j < n); });
   }
@@ -1072,7 +1189,7 @@ function playerMain(DATA) {
     root.setAttribute('data-theme', S.theme);
     root.setAttribute('data-font', S.font);
     text.classList.toggle('mirror', !!S.mirror);
-    var ph = S.view === 'phrase'; body.classList.toggle('phr', ph);
+    var ph = S.view !== 'scroll'; body.classList.toggle('phr', ph); body.classList.toggle('stage', S.view === 'stage'); body.classList.toggle('demo', !!DATA.demo); body.classList.toggle('tour', !!DATA.tour);
     $('phrase').hidden = !ph; $('phrase').dir = rtl ? 'rtl' : 'ltr'; $('phrase').classList.toggle('mirror', !!S.mirror);
     if (!ph && S.hand === '1') S.hand = '';
     body.classList.toggle('step', ph && S.hand !== '');   // the speaker sets the pace: previous and next replace the speed
@@ -1140,7 +1257,7 @@ function playerMain(DATA) {
     var rem = duration() - clock;
     $('scrub').value = Math.round(clock / duration() * 1000);
     Array.prototype.forEach.call($('segs').children, function (e, k) { var s = secSpan(k); e.style.setProperty('--f', clamp((clock - s[0]) / (s[1] - s[0]), 0, 1).toFixed(4)); e.classList.toggle('now', k === cur); });
-    dimSpoken();
+    dimSpoken(); coach();
     $('wpmN').textContent = S.wpm; $('left').textContent = fmt(rem);
     $('tLeft').textContent = fmt(rem) + ' left · ' + S.wpm + ' words a minute';
     // pace against the time slot: projected finish = time already used + time still needed
@@ -1200,7 +1317,7 @@ function playerMain(DATA) {
     var real = (t - last) / 1000, dt = Math.max(0, Math.min(real, 0.5)); last = t;
     secUsed[Math.max(0, curSec)] = (secUsed[Math.max(0, curSec)] || 0) + Math.min(real, 2);
     var gate = mic ? listen(dt) : true; if (!gate) dt = 0; else if (mic) dt *= mic.rate;
-    if (mic && mic.push) { var st = mic.push * (S.view === 'phrase' ? 1 : Math.min(1, real * 9)); mic.push -= st; dt += st; if (Math.abs(mic.push) < 0.01) { dt += mic.push; mic.push = 0; } }
+    if (mic && mic.push) { var st = mic.push * (S.view !== 'scroll' ? 1 : Math.min(1, real * 9)); mic.push -= st; dt += st; if (Math.abs(mic.push) < 0.01) { dt += mic.push; mic.push = 0; } }
     if (!byHand() && !held && performance.now() > holdUntil) {
       if (Math.abs(vp.scrollTop - autoY) > 3) clock = tAt(vp.scrollTop);   // the speaker scrolled or jumped
       clock = Math.max(0, clock + dt);
@@ -1307,7 +1424,7 @@ function playerMain(DATA) {
     c.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       S.hand = b.dataset.v;   // this runs before the general settings handler
-      if (S.hand === '1') S.view = 'phrase';   // advancing by hand needs phrases
+      if (S.hand === '1' && S.view === 'scroll') S.view = 'stage';   // advancing by hand needs phrases
       if (S.hand === 'voice') { micNo = false; if (readyOn) checkMic(); else if (running && !mic) micOn().then(function (ok) { if (!ok) toast(micProblem(), 7000); }); }
       else { micOff(); $('vc').hidden = true; }
     });
@@ -1317,7 +1434,7 @@ function playerMain(DATA) {
   function reallyStart() {
     if (vp.scrollTop < 20 || !t0) { fromTop = vp.scrollTop < 20; t0 = performance.now(); secUsed = []; if (fromTop) { clock = 0; } }   // starting from the top restarts the slot clock
     doneAt = 0;
-    running = true; last = 0; if (Math.abs(vp.scrollTop - autoY) > 3 || S.view !== 'phrase') clock = tAt(vp.scrollTop); pos = autoY = vp.scrollTop;
+    running = true; last = 0; if (Math.abs(vp.scrollTop - autoY) > 3 || S.view === 'scroll') clock = tAt(vp.scrollTop); pos = autoY = vp.scrollTop;
     setPlayIcon(true); lockScreen(); showUI(); buzz(15);
     if (byHand() && !handTip) { handTip = true; toast('Tap or press Page Down for the next phrase', 2400); }
     rafId = requestAnimationFrame(frame);
@@ -1370,13 +1487,14 @@ function playerMain(DATA) {
   function closeResult(top) { $('result').hidden = true; if (top) { t0 = 0; jumpTo(0); } }
   $('rsAgain').addEventListener('click', function () { closeResult(true); start(); });
   $('rsClose').addEventListener('click', function () { closeResult(true); if (DATA.embedded) $('bBack').click(); });
-  function tap() { if (running && S.view === 'phrase' && (byHand() || mic)) { if (mic) mic.push = 0; stepPhrase(1); } else toggle(); }   // advancing by hand: a tap is the next phrase
+  function tap() { if (running && S.view !== 'scroll' && (byHand() || mic)) { if (mic) mic.push = 0; stepPhrase(1); } else toggle(); }   // advancing by hand: a tap is the next phrase
   function toggle() { if (counting) { micOff(); cancelCountdown(false); } else if (running) stop(); else start(); }
   function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
   $('count').addEventListener('click', function () { micOff(); cancelCountdown(false); });
 
   /* ---------- UI auto-hide / toast ---------- */
-  function showUI() {
+  function showUI(asked) {
+    if (S.view === 'stage' && running && !sheetOpen && !readyOn && asked !== true) { body.classList.add('ui-hidden'); return; }
     body.classList.remove('ui-hidden'); clearTimeout(uiTimer);
     if (running && !sheetOpen) uiTimer = setTimeout(function () { if (running && !sheetOpen) body.classList.add('ui-hidden'); }, 2600);
   }
@@ -1386,7 +1504,7 @@ function playerMain(DATA) {
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('on'); }, ms || 1300);
   }
   function setSpeed(v) {
-    S.wpm = clamp(Math.round(v / 5) * 5, 60, 250); persist(); var here = tAt(vp.scrollTop) / duration(); if (S.view === 'phrase') here = clock / duration(); buildTimeline(); clock = here * duration(); vp.scrollTop = yAt(clock); pos = autoY = vp.scrollTop; update();
+    S.wpm = clamp(Math.round(v / 5) * 5, 60, 250); persist(); var here = tAt(vp.scrollTop) / duration(); if (S.view !== 'scroll') here = clock / duration(); buildTimeline(); clock = here * duration(); vp.scrollTop = yAt(clock); pos = autoY = vp.scrollTop; update();
     toast(S.wpm + ' words a minute · ' + fmt(duration() - clock) + ' left');
     showUI();
   }
@@ -1401,7 +1519,7 @@ function playerMain(DATA) {
     setTimeout(function () { pos = vp.scrollTop; schedule(); }, 950);
   }
   function rewind() {
-    if (S.view === 'phrase') { stepPhrase(-1); showUI(); return; }
+    if (S.view !== 'scroll') { stepPhrase(-1); showUI(); return; }
     holdUntil = performance.now() + 700;
     vp.scrollTo({ top: Math.max(0, vp.scrollTop - vp.clientHeight * 0.3), behavior: 'smooth' });
     setTimeout(function () { pos = vp.scrollTop; }, 750);
@@ -1535,7 +1653,7 @@ function playerMain(DATA) {
     }
     if (tStart) {
       var t = e.touches[0];
-      if (Math.abs(t.clientY - tStart.y) > 8 || Math.abs(t.clientX - tStart.x) > 8) { if (!tStart.moved) showUI(); tStart.moved = true; }
+      if (Math.abs(t.clientY - tStart.y) > 8 || Math.abs(t.clientX - tStart.x) > 8) { if (!tStart.moved) showUI(true); tStart.moved = true; }
     }
   }, { passive: false });
   function endTouch(e) {
@@ -1550,7 +1668,7 @@ function playerMain(DATA) {
   vp.addEventListener('touchend', endTouch, { passive: false });
   vp.addEventListener('touchcancel', endTouch, { passive: false });
   vp.addEventListener('click', tap);
-  var mx = 0, my = 0; vp.addEventListener('mousemove', function (e) { if (Math.abs(e.screenX - mx) + Math.abs(e.screenY - my) > 14) { mx = e.screenX; my = e.screenY; showUI(); } });
+  var mx = 0, my = 0; vp.addEventListener('mousemove', function (e) { if (Math.abs(e.screenX - mx) + Math.abs(e.screenY - my) > 14) { mx = e.screenX; my = e.screenY; showUI(e.clientY < 90 || e.clientY > innerHeight - 190); } });
   vp.addEventListener('scroll', function () { if (!running || held) pos = vp.scrollTop; schedule(); }, { passive: true });
 
   /* ---------- keyboard ---------- */
@@ -1569,10 +1687,10 @@ function playerMain(DATA) {
       return;
     }
     if (c === 'F5') { e.preventDefault(); if (!running && !counting) toggle(); }
-    else if (S.view === 'phrase' && (c === next || c === prev)) { e.preventDefault(); stepPhrase(c === next ? 1 : -1); }
+    else if (S.view !== 'scroll' && (c === next || c === prev)) { e.preventDefault(); stepPhrase(c === next ? 1 : -1); }
     else if (c === 'PageDown') { e.preventDefault(); tap(); }
     else if (c === 'Period' || c === 'KeyB') { e.preventDefault(); toggle(); }
-    else if (c === 'PageUp') { e.preventDefault(); if (S.view === 'phrase') stepPhrase(-1); else rewind(); }
+    else if (c === 'PageUp') { e.preventDefault(); if (S.view !== 'scroll') stepPhrase(-1); else rewind(); }
     else if (c === 'Space') { e.preventDefault(); toggle(); }
     else if (c === 'ArrowUp') { e.preventDefault(); setSpeed(S.wpm + 10); }
     else if (c === 'ArrowDown') { e.preventDefault(); setSpeed(S.wpm - 10); }
@@ -1580,6 +1698,7 @@ function playerMain(DATA) {
     else if (c === next) { goTo(Math.min(secIdx.length - 1, curSec + 1)); }
     else if (c === 'Home') { goTo(0); }
     else if (c === 'KeyM') { S.mirror = !S.mirror; apply(); persist(); }
+    else if (c === 'KeyV' && S.view !== 'scroll') { S.view = S.view === 'stage' ? 'phrase' : 'stage'; apply(); persist(); }   // compare the two views on the same phrase
     else if (c === 'KeyF') { $('bFull').click(); }
     else if (c === 'Equal' || c === 'NumpadAdd') { keepRatio(function () { S.fs = clamp(S.fs + 2, 24, 100); apply(); }); persist(); }
     else if (c === 'Minus' || c === 'NumpadSubtract') { keepRatio(function () { S.fs = clamp(S.fs - 2, 24, 100); apply(); }); persist(); }
@@ -1587,7 +1706,7 @@ function playerMain(DATA) {
   });
 
   document.addEventListener('visibilitychange', function () { if (document.hidden) { if (running) stop(); else if (mic) { micOff(); $('vc').hidden = true; } } else voiceReady(); });
-  window.addEventListener('resize', function () { layout(); schedule(); });
+  window.addEventListener('resize', function () { layout(); drawPhrase(true); schedule(); });
   window.addEventListener('orientationchange', function () { setTimeout(function () { layout(); schedule(); }, 250); });
 
   /* ---------- init ---------- */
@@ -2720,8 +2839,8 @@ function playerMain(DATA) {
     { on: 'editor', el: function () { var a = document.querySelector('.tools').getBoundingClientRect(); return { left: a.left, top: a.top + 9, right: a.right, bottom: a.bottom }; }, t: 'Four tools, nothing more', p: 'Name a section, stress a word, add a pause, or leave yourself a key message that only you see.' },
     { on: 'editor', el: function () { var a = document.querySelector('.etime').getBoundingClientRect(), b = $('eStrip').getBoundingClientRect(); return { left: a.left - 4, top: a.top, right: a.right + 4, bottom: b.bottom + 4 }; }, t: 'Will it fit?', p: 'The large figure is your speaking time. Enter your time slot and Samer tells you how much to cut, if anything. The bar shows which section takes how long.' },
     { on: 'ready', el: function () { return stageDoc().getElementById('rHand'); }, t: 'Choose how the text moves', p: 'By itself at your pace, with your voice, or by hand with a tap or a clicker. Samer remembers your choice.' },
-    { on: 'stage', el: function () { var d = stageDoc(), g = d.createRange(), a, b; g.selectNodeContents(d.getElementById('phNow')); a = g.getBoundingClientRect(); g.selectNodeContents(d.getElementById('phNext')); b = g.getBoundingClientRect(); if (!b.width) b = a; return { left: Math.min(a.left, b.left), top: a.top, right: Math.max(a.right, b.right), bottom: Math.max(a.bottom, b.bottom) }; }, t: 'One phrase at a time', p: 'Read a phrase, look up and say it. The next one waits below. The light around the edge shows your time; red means over.' },
-    { on: 'controls', el: function () { return stageDoc().querySelector('#bottom .inner'); }, t: 'Everything else stays out of sight', p: 'The controls hide while you speak. Move the mouse or swipe to bring them back. Space plays and pauses, and Aa opens the settings.' },
+    { on: 'stage', el: function () { var d = stageDoc(), g = d.createRange(), a, l = 1e9, q = 0; Array.prototype.forEach.call(d.querySelectorAll('#phNow .rw'), function (w) { g.selectNodeContents(w); a = g.getBoundingClientRect(); l = Math.min(l, a.left); q = Math.max(q, a.right); }); a = d.getElementById('phNow').getBoundingClientRect(); return { left: l, top: a.top, right: q, bottom: a.bottom }; }, t: 'Shaped the way you speak', p: 'One phrase at a time: small words light, important words bold. The next phrase waits below. The light around the edge shows your time; red means over.' },
+    { on: 'controls', el: function () { return stageDoc().querySelector('#bottom .inner'); }, t: 'Everything else stays out of sight', p: 'The controls hide while you speak. Move the mouse to the edge or swipe to bring them back. Space plays and pauses, and Aa opens the settings.' },
     { on: 'home', t: 'You are ready', p: 'Now with your own words. You can repeat the tour at any time from the start page.', end: true }
   ];
   function startTour() {

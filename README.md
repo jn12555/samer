@@ -7,7 +7,7 @@
 - Upload a Word (.docx), PDF or text file, or write and paste directly, in English or Arabic
 - Sections, salutations, the closing line, facts and figures, and a key message per section are set up for you
 - Edit the text like a document with a live teleprompter preview
-- Present as scrolling text or one phrase at a time; the text runs by itself, follows your voice or is advanced by hand
+- Present in the Stage view (one phrase at a time, shaped the way it is spoken), as plain phrases or as scrolling text; the text runs by itself, follows your voice or is advanced by hand
 - Present at your own measured pace, with every paragraph timed by its words, a time-slot tracker, a reading band, presentation-clicker support and mirror mode
 - Export one file, or send the speech to your phone with a QR code
 - Works offline after the first visit, and can be installed like an app
@@ -18,4 +18,4 @@ Instructions and technical notes are in the app under **Read me**.
 
 © 2026 · All rights reserved by JN
 
-Version 2.1.1. See [CHANGELOG.md](CHANGELOG.md) and [THIRD-PARTY.md](THIRD-PARTY.md). Tests: `node tests/run.js`.
+Version 2.2. See [CHANGELOG.md](CHANGELOG.md) and [THIRD-PARTY.md](THIRD-PARTY.md). Tests: `node tests/run.js`.
