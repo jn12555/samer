@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111214">
 <title>Samer</title>
+<meta name="description" content="Samer turns a written speech into a calm, easy-to-read teleprompter. Works offline; speeches never leave the browser.">
+<!-- the browser itself refuses any connection to another server: nothing a speech contains can be sent out -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <script>
 /* password screen: SHA-256 of "samer:" + password ('' = no password). A simple lock, not strong security. */
 window.SAMER_PASS_HASH = 'c78473b0384621eb658461bd40de4858d91b723ade8790ec251f0a8b193f9055';
@@ -17,8 +20,6 @@ window.SAMER_PASS_HASH = 'c78473b0384621eb658461bd40de4858d91b723ade8790ec251f0a
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Samer">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;800&family=Tajawal:wght@500;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f5f4f0; --surface:#ffffff; --surface-2:#efede7; --fg:#18181a; --muted:#6b6a66; --line:#dedbd3;
@@ -49,6 +50,8 @@ button{cursor:pointer}
 .btn.small{padding:4px 10px;font-size:13px;border-radius:8px}
 .btn.danger{color:var(--danger)}
 
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--title);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 /* home: nav + hero with a live teleprompter mock */
 :root{ --g1:#e0a400; --g2:#f07c1a; --g3:#e0484f; }
 @media (prefers-color-scheme: dark){ :root{ --g1:#ffd54a; --g2:#ffa63d; --g3:#ff6b5b; } }
@@ -66,6 +69,7 @@ button{cursor:pointer}
 .hero .lede{font-size:17px;line-height:1.55;color:var(--muted);margin:0 0 26px;max-width:31em}
 .cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .btn.big{padding:12px 20px;font-size:15.5px;border-radius:12px}
+.trust svg{flex:0 0 auto}
 .trust{display:flex;align-items:center;gap:7px;margin:16px 0 0;font-size:12.5px;color:var(--muted)}
 #drop.over .tp{outline:3px dashed var(--accent);outline-offset:6px}
 /* the live teleprompter demo (the real player, running the sample speech) */
@@ -82,7 +86,8 @@ button{cursor:pointer}
 .libhead{display:flex;align-items:baseline;justify-content:space-between;margin:34px 0 10px}
 .libhead h2{margin:0;font-size:17px}
 .libhead span{color:var(--muted);font-size:13px}
-.libhead .btn{align-self:center}
+.libhead{align-items:center;flex-wrap:wrap;gap:8px}
+.libacts{display:flex;gap:6px;flex-wrap:wrap}
 .card{position:relative;display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;box-shadow:var(--shadow);cursor:pointer;transition:border-color .15s}
 .card:hover{border-color:var(--muted)}
 .card .t{flex:1;min-width:0}
@@ -274,11 +279,12 @@ html.unlocked #gate{display:none}
       <h2>Meet <span class="grad">Samer</span>,<br>your speaking companion.</h2>
       <p class="lede">Upload a speech, check the layout, then present it or export a teleprompter file for any device.</p>
       <div class="cta">
-        <button class="btn primary big" id="pick">Choose a Word or PDF file</button>
-        <button class="btn big" id="sample1">Try the sample</button>
+        <button class="btn primary big" id="pick">Upload a speech</button>
+        <button class="btn big" id="blank1">Write or paste</button>
+        <button class="btn big ghost" id="sample1">Try the sample</button>
       </div>
-      <p class="trust"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5zm-1 15-4-4 1.41-1.41L11 13.17l5.59-5.59L18 9z"/></svg>Read in your browser, never uploaded. Or drop a file anywhere on this page.</p>
-      <input type="file" id="file" accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+      <p class="trust"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5zm-1 15-4-4 1.41-1.41L11 13.17l5.59-5.59L18 9z"/></svg>Word, PDF or text. Read in your browser, never uploaded. Or drop a file anywhere on this page.</p>
+      <input type="file" id="file" accept=".docx,.pdf,.txt,.md,.json,text/plain,application/json,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
     </div>
 
     <div class="tpwrap">
@@ -288,7 +294,7 @@ html.unlocked #gate{display:none}
   </div>
   <div id="status" hidden></div>
 
-  <div class="libhead"><h2>Your speeches</h2><button class="btn primary small" id="newBtn" hidden>+ New speech</button></div>
+  <div class="libhead"><h2>Your speeches</h2><div class="libacts"><button class="btn small ghost" id="backupBtn" hidden title="Save all speeches to one file">Back up</button><button class="btn small ghost" id="restoreBtn" title="Add speeches from a backup file">Restore</button><button class="btn small" id="blank2" hidden>Write or paste</button><button class="btn primary small" id="newBtn" hidden>+ Upload</button></div></div>
   <div id="lib"></div>
 
   <div class="how">
@@ -325,6 +331,7 @@ html.unlocked #gate{display:none}
       <label>Time slot (min)
         <input id="eSlot" type="number" min="0" max="120" step="0.5" placeholder="none">
       </label>
+      <button class="btn small" id="eKeys" style="margin-bottom:12px">Suggest missing key messages</button>
       <small id="eSource"></small>
     </div>
   </div></div>
@@ -383,11 +390,11 @@ html.unlocked #gate{display:none}
       </ul>
 
       <h3>Privacy</h3>
-      <p>I run entirely in your browser. No account, no server, no tracking. Your documents are read on your device and your speeches are saved only in this browser. When you send a speech to your phone, it travels inside the link itself and is not stored anywhere.</p>
+      <p>I run entirely in your browser. No account, no tracking, and nothing loaded from other companies' servers. The browser is instructed to refuse any connection except to Samer's own address. Your documents are read on your device and your speeches are saved only in this browser. When you send a speech to your phone, it travels inside the link itself and is not stored anywhere.</p>
 
       <h3>Credits</h3>
       <p>Designed and made by JN. © 2026 · All rights reserved.</p>
-      <p class="muted">Version 1.0 · October 2026</p>
+      <p class="muted">Version 1.0 · December 2026</p>
       <button class="btn" id="lockBtn" hidden>🔒 Lock Samer on this device</button>
     </section>
 
@@ -396,7 +403,7 @@ html.unlocked #gate{display:none}
 
       <h3>1 · Getting started</h3>
       <ol>
-        <li>Drop a <b>.docx</b> or <b>.pdf</b> on the start page, or try the sample speech.</li>
+        <li>Drop a <b>.docx</b>, <b>.pdf</b> or <b>.txt</b> file on the start page, choose <b>Write or paste</b>, or try the sample speech.</li>
         <li>Check the text in the editor. The live preview shows exactly what the teleprompter will show.</li>
         <li>Press <b>▶ Present</b>, <b>Export</b> a file, or <b>Send to phone</b>.</li>
       </ol>
@@ -406,8 +413,8 @@ html.unlocked #gate{display:none}
         <tr><td>One line</td><td>One paragraph (empty lines are ignored)</td></tr>
         <tr><td><code># Closing</code></td><td>Starts a section called “Closing”</td></tr>
         <tr><td><code>**Opening remarks**</code> at the top</td><td>Title</td></tr>
-        <tr><td><code>**key words**</code></td><td>Emphasis (bold, underlined)</td></tr>
-        <tr><td><code>//</code> or <code>[pause]</code></td><td>Pause mark ‖</td></tr>
+        <tr><td><code>**key words**</code></td><td>Emphasis (select words and press Ctrl+B)</td></tr>
+        <tr><td><code>//</code> or <code>[pause]</code></td><td>Pause mark ‖, adds one second</td></tr>
         <tr><td><code>&gt; …</code></td><td>Key message: a cue for you, not read aloud and not timed</td></tr>
       </table>
       <p><b>Automatic:</b> salutations (“Excellencies,” “Ladies and gentlemen,”) in yellow, numbers, percentages and amounts highlighted, short lines kept close together, “Thank you” as the closing line. Section and slot timing are shown above the text.</p>
@@ -420,9 +427,10 @@ html.unlocked #gate{display:none}
         <tr><td>← →</td><td>Previous / next section</td></tr>
         <tr><td>Clicker: Page Down / Page Up</td><td>Play/pause · jump back a little</td></tr>
         <tr><td>M · F · Esc</td><td>Mirror · fullscreen · back</td></tr>
-        <tr><td>Pinch · Aa</td><td>Text size · all settings (theme, font, reading band, countdown, time slot)</td></tr>
+        <tr><td>Pinch · Aa</td><td>Text size · all settings (theme, font, reading band, countdown, time slot, <b>Measure my speaking pace</b>)</td></tr>
       </table>
-      <p>The top bar shows the current and next section, time left and, with a time slot, whether you are <span class="ok">on time</span>, <span class="over">over</span> or have time <span class="spare">spare</span>. The slot clock starts when you press play and includes pauses.</p>
+      <p>The top bar shows the current and next section, time left and, with a time slot, whether you are <span class="ok">on time</span>, <span class="over">over</span> or have time <span class="spare">spare</span>. The slot clock starts when you press play, includes pauses and stops at the end of the speech.</p>
+      <p><b>Pace:</b> every paragraph gets the time its words need, so short lines pass quickly and long ones slowly. Titles and key messages are not timed as speech. To set your own speed, open <b>Aa → Measure my speaking pace</b> and read a passage aloud.</p>
 
       <h3>4 · Send to phone</h3>
       <p>Scan the QR code or open the link on your phone: the speech opens ready to present and is saved there too. QR codes hold about <b>800 words</b>; longer speeches use Copy link or Share. Anyone with the link can read the speech.</p>
@@ -440,27 +448,27 @@ html.unlocked #gate{display:none}
       <p><b>Install me</b> for one-tap access, like an app: use <b>Install app</b> at the top of the start page (Chrome, Edge, Android), or in Safari on iPhone/iPad tap Share → <b>Add to Home Screen</b>. A red <b>● Offline</b> badge at the top tells you when there is no connection.</p>
       <table class="syntax">
         <tr><td>Online version, after one visit</td><td>Everything works offline</td></tr>
-        <tr><td>Local file (<b>index.html</b> on your computer)</td><td>Opens, edits, presents and exports offline. Importing Word/PDF and QR codes need internet (once per session)</td></tr>
-        <tr><td>Exported teleprompter files</td><td>Always work offline, with the device's own fonts</td></tr>
+        <tr><td>Local file (<b>index.html</b> on your computer)</td><td>Everything works offline, including importing. Send to phone needs the online version on the phone</td></tr>
+        <tr><td>Exported teleprompter files</td><td>Always work offline, with their fonts inside</td></tr>
         <tr><td>Send to phone link</td><td>Opens offline on a phone that has visited Samer before; a phone that never has needs internet once</td></tr>
       </table>
-      <p><b>Good to know:</b> the offline copy belongs to each browser on each device; private windows and clearing browser data remove it (and your saved speeches). Before an event without Wi-Fi, open Samer once on the device you will use, while you are still online.</p>
+      <p><b>Good to know:</b> the offline copy belongs to each browser on each device; private windows and clearing browser data remove it (and your saved speeches). If the venue Wi-Fi is connected but not working, the saved copy opens after three seconds. Before an event without Wi-Fi, open Samer once on the device you will use, while you are still online.</p>
       <h3>7 · Technical caveats</h3>
       <ul>
-        <li><b>Storage:</b> speeches live in this browser only. They are not synced between devices, private windows forget them, and clearing browser data deletes them. Export or Send to phone to keep a copy.</li>
+        <li><b>Storage:</b> speeches live in this browser only. They are not synced between devices, private windows forget them, and clearing browser data deletes them. Safari may also clear them after about seven days without a visit, unless Samer is on the Home Screen. Use <b>Back up</b> on the start page to save all speeches to one file, and <b>Restore</b> to bring them back on any device.</li>
         <li><b>Internet:</b> see “Working offline” above. The very first visit always needs a connection.</li>
         <li><b>Password:</b> I ask for it once per device (untick “Remember this device” on shared computers; About me → Lock removes it). It is a simple lock that keeps casual visitors out, not strong security: the app's code is public on GitHub. Your speeches are never online either way.</li>
         <li><b>iPhone / iPad:</b> exported .html files opened from Mail or Files only show a static preview. Use <b>Send to phone</b> instead. Safari has no fullscreen: use Share → Add to Home Screen.</li>
         <li><b>Screen sleep:</b> I keep the screen awake on recent browsers (iOS 16.4+, current Chrome/Edge). On older devices set Auto-Lock to “Never”.</li>
         <li><b>Automatic layout is a best guess.</b> Always check sections, salutations and key messages before going on stage. Key messages are picked from your sentences, not written by AI.</li>
-        <li><b>Timing</b> assumes a steady pace at your chosen words per minute; the setting is shared by all speeches.</li>
+        <li><b>Timing</b> is an estimate at your chosen words per minute, plus a moment for the title, pause marks and key messages. The setting is shared by all speeches.</li>
         <li><b>Browsers:</b> current Chrome, Edge, Safari and Firefox.</li>
       </ul>
     </section>
   </aside>
 </div>
 <div id="player" hidden></div>
-<div id="note"></div>
+<div id="note" role="status" aria-live="polite"></div>
 
 <!-- ============ TELEPROMPTER TEMPLATE (used for Present + Export) ============ -->
 <script type="text/plain" id="tpl-css">
@@ -553,7 +561,16 @@ body.ui-hidden #top{transform:translateY(-105%);opacity:0;pointer-events:none}
 }
 
 #ready{position:fixed;inset:0;z-index:35;background:var(--bg);color:var(--fg);display:grid;place-items:center;padding:24px;text-align:center;cursor:pointer}
-#ready[hidden]{display:none}
+#ready[hidden],#pace[hidden]{display:none}
+#pace{position:fixed;inset:0;z-index:70;background:var(--bg);color:var(--fg);overflow-y:auto;display:grid;place-items:center;padding:24px 20px}
+#pace .pc{max-width:680px;width:100%}
+#pace h2{margin:0 0 6px;font-size:20px}
+#pace .ph{margin:0 0 18px;font-size:15px;line-height:1.5;opacity:.75}
+#pace .ptext{font-family:var(--font);font-size:clamp(20px,3.2vw,28px);line-height:1.6;font-weight:500;margin:0 0 22px;opacity:.45;transition:opacity .2s}
+#pace.go .ptext{opacity:1}
+.pbtns{display:flex;gap:10px}
+.pbtn{flex:1;padding:14px;border-radius:14px;border:1px solid var(--track);background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.pbtn.main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 #ready .rc{max-width:620px}
 #ready .rt{font-family:var(--font);font-size:clamp(24px,5vw,40px);font-weight:800;color:var(--title);line-height:1.25;margin-bottom:12px;white-space:pre-line}
 #ready .rm{opacity:.7;font-size:15px;margin-bottom:30px;font-variant-numeric:tabular-nums}
@@ -574,6 +591,10 @@ body.ui-hidden #top{transform:translateY(-105%);opacity:0;pointer-events:none}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;max-height:82vh;overflow-y:auto;background:var(--ui);color:var(--ui-fg);
   -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-radius:24px 24px 0 0;border-top:1px solid var(--ui-bd);
   padding:8px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);max-width:640px;margin:0 auto}
+.sheet:not(.open){visibility:hidden;transition:transform .3s,visibility 0s .3s}
+.sheet:focus{outline:none}
+button:focus-visible,input:focus-visible,.sw:focus-visible{outline:3px solid var(--title);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.sheet,#toast,#top,#bottom{transition:none!important}#count b{animation:none}}
 .sheet.open{transform:none}
 .sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--track);margin:6px auto 12px}
 .sheet h2{margin:0 0 12px;font-size:18px}
@@ -644,13 +665,19 @@ body.ui-hidden #top{transform:translateY(-105%);opacity:0;pointer-events:none}
   <div class="rh">Tap, press Space or use your clicker to start</div>
   <button class="rlink" id="rBrowse">Look through the text first</button>
 </div></div>
+<div id="pace" role="dialog" aria-modal="true" aria-label="Measure my speaking pace" hidden><div class="pc">
+  <h2>Measure my speaking pace</h2>
+  <p class="ph" id="pcHint"></p>
+  <div class="ptext" id="pcText"></div>
+  <div class="pbtns"><button class="pbtn main" id="pcGo">Start</button><button class="pbtn" id="pcNo">Cancel</button></div>
+</div></div>
 <div id="count"><b id="countN">3</b><span>Tap to cancel</span></div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="scrim"></div>
 
-<div class="sheet" id="shSec"><div class="grab"></div><h2>Sections</h2><div id="secList"></div></div>
+<div class="sheet" id="shSec" role="dialog" aria-label="Sections" tabindex="-1"><div class="grab"></div><h2>Sections</h2><div id="secList"></div></div>
 
-<div class="sheet" id="shSet"><div class="grab"></div><h2>Settings</h2>
+<div class="sheet" id="shSet" role="dialog" aria-label="Settings" tabindex="-1"><div class="grab"></div><h2>Settings</h2>
   <div class="row"><label>Text size</label><input type="range" data-k="fs" min="24" max="100" step="2"><span class="val" data-v="fs"></span></div>
   <div class="row"><label>Line spacing</label><input type="range" data-k="lh" min="1.2" max="2.4" step="0.05"><span class="val" data-v="lh"></span></div>
   <div class="row"><label>Side margins</label><input type="range" data-k="gutter" min="6" max="160" step="2"><span class="val" data-v="gutter"></span></div>
@@ -662,11 +689,43 @@ body.ui-hidden #top{transform:translateY(-105%);opacity:0;pointer-events:none}
   <div class="tg"><span>Show reading band</span><button class="sw" role="switch" data-k="guideOn"></button></div>
   <div class="tg"><span>3-second countdown before start</span><button class="sw" role="switch" data-k="countdown"></button></div>
   <div class="tg"><span>Mirror text (for reflective glass)</span><button class="sw" role="switch" data-k="mirror"></button></div>
+  <button class="reset" id="bPace">Measure my speaking pace</button>
   <button class="reset" id="bReset">Restore default settings</button>
 </div>
 </script>
 
 <script>
+/* ===================================================================
+   Pace model shared by the studio and the player (serialised with
+   .toString() next to playerMain, so it must be self-contained).
+   Every paragraph gets its own time, so short lines do not drag and
+   long lines do not rush. Titles and key-message cues are not spoken:
+   they only get a moment to pass.
+   =================================================================== */
+function samerPace(paras, wpm) {
+  var out = { secs: [], total: 0, words: 0 };
+  paras.forEach(function (d) {
+    var s = String(d.text), sec;
+    if (d.type === 'title') sec = 2.5;
+    else if (d.type === 'key') sec = 2;
+    else {
+      var marks = (s.match(/\[pause\]|(^|\s)\/\/(?=\s|$)/gi) || []).length;
+      var w = s.replace(/\*\*/g, '').replace(/\[pause\]|(^|\s)\/\/(?=\s|$)/gi, ' ').split(/\s+/).filter(Boolean).length;
+      out.words += w;
+      sec = Math.max(1.2, w / wpm * 60) + marks;   // each pause mark adds one second
+    }
+    out.secs.push(sec); out.total += sec;
+  });
+  return out;
+}
+// does the speech fit the slot (seconds)? If not: the pace it would need, and how many words to cut instead
+function samerFit(paras, wpm, slot) {
+  var over = samerPace(paras, wpm).total - slot, need = null;
+  if (over <= 10) return { ok: true };
+  for (var w = Math.ceil((wpm + 1) / 5) * 5; w <= 180; w += 5) if (samerPace(paras, w).total <= slot + 10) { need = w; break; }
+  return { ok: false, over: over, wpm: need, cut: Math.ceil(over * wpm / 60 / 5) * 5 };
+}
+
 /* ===================================================================
    Teleprompter player. Serialised with .toString() into every
    presented/exported file, so it must not reference anything outside.
@@ -714,7 +773,6 @@ function playerMain(DATA) {
       } else el.appendChild(document.createTextNode(part));
     });
   }
-  function plainWords(t) { return String(t).replace(/\*\*/g, '').replace(/\[pause\]|(^|\s)\/\/(?=\s|$)/gi, ' ').split(/\s+/).filter(Boolean).length; }
   var paras = Array.prototype.slice.call(text.querySelectorAll('p'));
   var secIdx = [];
   paras.forEach(function (p, i) { if (p.hasAttribute('data-sec')) secIdx.push(i); });
@@ -727,10 +785,10 @@ function playerMain(DATA) {
   Object.keys(D).forEach(function (k) { if (!(k in S)) S[k] = D[k]; });
   delete S.speed;
   if (typeof S.wpm !== 'number' || !isFinite(S.wpm)) S.wpm = D.wpm;
-  var totalWords = Math.max(1, DATA.paras.reduce(function (n, d) { return n + (d.type === 'key' ? 0 : plainWords(d.text)); }, 0));
   var slot = Math.max(0, +DATA.slot || 0) * 60;   // speaking slot in seconds (0 = none), adjustable in settings
   var t0 = 0;                                       // wall-clock start of this run, pauses included
-  var ppw = 1;   // scroll pixels per spoken word, re-measured on every layout change
+  var doneAt = 0;                                   // when the speech ended, so the slot clock stops there
+  var KT = [0, 1], KY = [0, 1], KM = [1, 1];        // timeline: seconds -> scroll position, with a smooth slope at each paragraph
   if (['dark', 'amber', 'light'].indexOf(S.theme) < 0) S.theme = 'dark';
   if (['sans', 'serif'].indexOf(S.font) < 0) S.font = 'sans';
   function persist() { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} }
@@ -743,7 +801,7 @@ function playerMain(DATA) {
     text.style.paddingBottom = (vh - gy + 40) + 'px';
     guide.style.top = gy + 'px';
     var m = endPos();
-    ppw = Math.max(0.5, m / totalWords);
+    buildTimeline();
     // section start marks on the progress slider
     var tk = $('ticks'); tk.innerHTML = '';
     secIdx.forEach(function (pi, k) {
@@ -753,10 +811,39 @@ function playerMain(DATA) {
       var i = document.createElement('i'); i.style.left = (f * 100).toFixed(2) + '%'; i.dataset.f = f; tk.appendChild(i);
     });
   }
-  function keepRatio(fn) {
-    var m = endPos(), r = m > 0 ? vp.scrollTop / m : 0;
+  // one knot per paragraph (time it starts, position it reaches the band), joined by a monotone cubic:
+  // the scroll arrives at each paragraph exactly when it is due, without visible jumps in speed
+  function buildTimeline() {
+    var pace = samerPace(DATA.paras, S.wpm), top = vp.getBoundingClientRect().top + gy - vp.scrollTop, m = endPos();
+    KT = [0]; KY = [0];
+    for (var i = 0; i < paras.length; i++) {
+      KT.push(KT[i] + pace.secs[i]);
+      KY.push(i + 1 < paras.length ? clamp(paras[i + 1].getBoundingClientRect().top - top, KY[i], m) : m);
+    }
+    var n = KT.length, d = [];
+    for (i = 0; i < n - 1; i++) d.push((KY[i + 1] - KY[i]) / (KT[i + 1] - KT[i]));
+    KM = [d[0]];
+    for (i = 1; i < n - 1; i++) KM.push(d[i - 1] > 0 && d[i] > 0 ? 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]) : 0);
+    KM.push(d[n - 2]);
+  }
+  function duration() { return KT[KT.length - 1]; }
+  function yAt(s) {
+    s = clamp(s, 0, duration());
+    var lo = 0, hi = KT.length - 1;
+    while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (KT[mid] <= s) lo = mid; else hi = mid; }
+    var h = KT[hi] - KT[lo], u = (s - KT[lo]) / h, u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * KY[lo] + (u3 - 2 * u2 + u) * h * KM[lo] + (3 * u2 - 2 * u3) * KY[hi] + (u3 - u2) * h * KM[hi];
+  }
+  function tAt(y) {   // inverse of yAt; the curve never runs backwards, so bisection is enough
+    var lo = 0, hi = duration();
+    if (y >= KY[KY.length - 1]) return hi;
+    for (var i = 0; i < 30; i++) { var mid = (lo + hi) / 2; if (yAt(mid) < y) lo = mid; else hi = mid; }
+    return lo;
+  }
+  function keepRatio(fn) {   // stay on the same words when size, font or spacing changes
+    var s = tAt(vp.scrollTop);
     fn();
-    var m2 = endPos(); vp.scrollTop = r * m2; pos = vp.scrollTop;
+    vp.scrollTop = yAt(s); pos = vp.scrollTop;
   }
   function apply() {
     root.style.setProperty('--fs', S.fs + 'px');
@@ -771,12 +858,16 @@ function playerMain(DATA) {
     if (!S.focus) paras.forEach(function (p) { p.style.opacity = ''; });
     layout(); syncControls(); schedule();
   }
+  document.querySelectorAll('#shSet .row, #shSet .tg').forEach(function (r) {   // name every control after its visible label
+    var name = r.querySelector('label, span').textContent, c = r.querySelector('input, .chips, .sw');
+    if (c) { c.setAttribute('aria-label', name); if (c.className === 'chips') c.setAttribute('role', 'group'); }
+  });
   function fmtVal(k) { return k === 'lh' ? (+S.lh).toFixed(2) : k === 'guide' ? S.guide + '%' : S[k]; }
   function syncControls() {
     document.querySelectorAll('#shSet input[type=range][data-k]').forEach(function (r) { r.value = S[r.dataset.k]; });
-    document.querySelectorAll('#shSet .val').forEach(function (v) { v.textContent = fmtVal(v.dataset.v); });
+    document.querySelectorAll('#shSet .val[data-v]').forEach(function (v) { v.textContent = fmtVal(v.dataset.v); });
     document.querySelectorAll('#shSet .chips').forEach(function (c) {
-      Array.prototype.forEach.call(c.children, function (b) { b.classList.toggle('on', b.dataset.v === S[c.dataset.k]); });
+      Array.prototype.forEach.call(c.children, function (b) { var on = b.dataset.v === S[c.dataset.k]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     });
     document.querySelectorAll('#shSet .sw').forEach(function (s) { s.setAttribute('aria-checked', S[s.dataset.k] ? 'true' : 'false'); });
   }
@@ -785,7 +876,7 @@ function playerMain(DATA) {
   var running = false, counting = false, pos = 0, last = 0, held = false, holdUntil = 0, wake = null;
   var countTimer = null, uiTimer = null, sheetOpen = false;
 
-  function pxPerSec() { return Math.max(1, S.wpm / 60 * ppw); }
+  var clock = 0, autoY = 0;   // speech time in seconds at the reading band, and where autoplay last left the scroll
   function endPos() {
     var lp = paras[paras.length - 1];
     var vr = vp.getBoundingClientRect(), r = lp.getBoundingClientRect();
@@ -819,7 +910,7 @@ function playerMain(DATA) {
       Array.prototype.forEach.call($('secList').children, function (b, k) { b.classList.toggle('cur', k === cur); });
     }
     var m = endPos(), p = clamp(vp.scrollTop / m, 0, 1);
-    var rem = (m - vp.scrollTop) / pxPerSec();
+    var rem = duration() - tAt(vp.scrollTop);
     $('scrub').value = Math.round(p * 1000);
     $('scrub').style.setProperty('--p', (p * 100).toFixed(1) + '%');
     Array.prototype.forEach.call($('ticks').children, function (i) { i.classList.toggle('done', +i.dataset.f <= p + 0.001); });
@@ -829,23 +920,22 @@ function playerMain(DATA) {
     // pace against the time slot: projected finish = time already used + time still needed
     var pz = $('tPace');
     if (slot > 0) {
-      var used = t0 ? (performance.now() - t0) / 1000 : 0, delta = used + rem - slot;
+      var used = t0 ? ((doneAt || performance.now()) - t0) / 1000 : 0, delta = used + rem - slot;
       if (Math.abs(delta) <= 10) { pz.className = 'ok'; pz.textContent = '✓ on time'; }
       else if (delta > 0) { pz.className = 'over'; pz.textContent = fmt(delta) + ' over'; }
       else { pz.className = 'spare'; pz.textContent = fmt(-delta) + ' spare'; }
     } else { pz.className = ''; pz.textContent = ''; }
     if (readyOn) {
-      var full = m / pxPerSec();
-      $('rMeta').textContent = fmt(full) + ' · ' + secIdx.length + (secIdx.length === 1 ? ' section' : ' sections') + ' · ' + S.wpm + ' wpm';
+      $('rMeta').textContent = fmt(duration()) + ' · ' + secIdx.length + (secIdx.length === 1 ? ' section' : ' sections') + ' · ' + S.wpm + ' wpm';
       var rs = $('rSlot');
       if (slot > 0) {
-        var need = Math.ceil(totalWords / (slot / 60) / 5) * 5;
-        rs.textContent = 'Time slot ' + fmt(slot) + (full <= slot + 10 ? ' · fits ✓' : ' · too long, needs about ' + need + ' wpm');
-        rs.style.color = full <= slot + 10 ? 'var(--end)' : '#ff7a6e';
+        var fit = samerFit(DATA.paras, S.wpm, slot);
+        rs.textContent = 'Time slot ' + fmt(slot) + (fit.ok ? ' · fits ✓' : ' · ' + fmt(fit.over) + ' too long: cut about ' + fit.cut + ' words' + (fit.wpm ? ' or speak at ' + fit.wpm + ' wpm' : ''));
+        rs.style.color = fit.ok ? 'var(--end)' : '#ff7a6e';
       } else rs.textContent = '';
     }
   }
-  setInterval(function () { if (t0 && slot > 0 && !running) schedule(); }, 1000);   // keep the pace live while paused
+  setInterval(function () { if (t0 && !doneAt && slot > 0 && !running) schedule(); }, 1000);   // keep the pace live while paused
 
   /* ---------- "Ready" screen: calm first view before going live ---------- */
   var readyOn = !DATA.demo, tipPending = false;   // the landing-page demo opens straight on the text
@@ -869,11 +959,10 @@ function playerMain(DATA) {
     if (!last) last = t;
     var dt = Math.min((t - last) / 1000, 0.1); last = t;
     if (!held && performance.now() > holdUntil) {
-      if (Math.abs(vp.scrollTop - pos) > 3) pos = vp.scrollTop;
-      pos += pxPerSec() * dt;
-      var m = endPos();
-      if (pos >= m) { pos = m; vp.scrollTop = pos; update(); finish(); return; }
-      vp.scrollTop = pos;
+      if (Math.abs(vp.scrollTop - autoY) > 3) clock = tAt(vp.scrollTop);   // the speaker scrolled or jumped
+      clock += dt;
+      pos = autoY = yAt(clock); vp.scrollTop = pos;
+      if (clock >= duration()) { finish(); return; }
     }
     update();
     requestAnimationFrame(frame);
@@ -882,7 +971,8 @@ function playerMain(DATA) {
   function unlockScreen() { try { if (wake) { wake.release(); wake = null; } } catch (e) {} }
   function reallyStart() {
     if (vp.scrollTop < 20 || !t0) t0 = performance.now();   // starting from the top restarts the slot clock
-    running = true; last = 0; pos = vp.scrollTop;
+    doneAt = 0;
+    running = true; last = 0; pos = autoY = vp.scrollTop; clock = tAt(pos);
     setPlayIcon(true); lockScreen(); showUI(); buzz(15);
     requestAnimationFrame(frame);
   }
@@ -901,7 +991,11 @@ function playerMain(DATA) {
   }
   function start() { if (S.countdown && vp.scrollTop < 20) runCountdown(); else reallyStart(); }
   function stop() { running = false; setPlayIcon(false); unlockScreen(); showUI(); buzz(10); }
-  function finish() { stop(); toast('End of speech ✓'); buzz([30, 60, 30]); }
+  function finish() {
+    doneAt = performance.now(); stop(); update(); buzz([30, 60, 30]);
+    var used = (doneAt - t0) / 1000, d = used - slot;
+    toast('End of speech ✓  ' + fmt(used) + (slot > 0 ? (d > 10 ? ' · ' + fmt(d) + ' over' : d < -10 ? ' · ' + fmt(-d) + ' to spare' : ' · on time') : ''), 6000);
+  }
   function toggle() { if (counting) cancelCountdown(false); else if (running) stop(); else start(); }
   function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
   $('count').addEventListener('click', function () { cancelCountdown(false); });
@@ -917,8 +1011,8 @@ function playerMain(DATA) {
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('on'); }, ms || 1300);
   }
   function setSpeed(v) {
-    S.wpm = clamp(Math.round(v / 5) * 5, 60, 250); persist(); update();
-    toast(S.wpm + ' wpm · ' + fmt((endPos() - vp.scrollTop) / pxPerSec()) + ' left');
+    S.wpm = clamp(Math.round(v / 5) * 5, 60, 250); persist(); buildTimeline(); clock = tAt(vp.scrollTop); update();
+    toast(S.wpm + ' wpm · ' + fmt(duration() - tAt(vp.scrollTop)) + ' left');
     showUI();
   }
 
@@ -941,11 +1035,13 @@ function playerMain(DATA) {
   /* ---------- sheets ---------- */
   function openSheet(id) {
     sheetOpen = true; body.classList.remove('ui-hidden');
-    $('scrim').classList.add('on'); $(id).classList.add('open');
+    $('scrim').classList.add('on'); $(id).classList.add('open'); $(id).focus({ preventScroll: true });
   }
   function closeSheets() {
+    var from = $('shSec').classList.contains('open') ? $('bSec') : $('shSet').classList.contains('open') ? $('bSet') : null;
     sheetOpen = false; $('scrim').classList.remove('on');
     document.querySelectorAll('.sheet').forEach(function (s) { s.classList.remove('open'); });
+    if (from) from.focus({ preventScroll: true });
     showUI(); persist();
   }
   $('scrim').addEventListener('click', closeSheets);
@@ -983,6 +1079,33 @@ function playerMain(DATA) {
   syncSlot();
   $('bReset').addEventListener('click', function () {
     var sp = S.wpm; keepRatio(function () { S = JSON.parse(JSON.stringify(D)); S.wpm = sp; apply(); }); persist(); toast('Defaults restored');
+  });
+
+  /* ---------- measure my pace: read a passage aloud, get your own words per minute ---------- */
+  var pcT = 0, pcWords = 0, pcWpm = 0;
+  function closePace() { $('pace').hidden = true; $('pace').classList.remove('go'); pcT = 0; pcWpm = 0; }
+  $('bPace').addEventListener('click', function () {
+    if (running) stop();
+    var box = $('pcText'); box.innerHTML = ''; pcWords = 0;
+    DATA.paras.some(function (d) {   // running text from this speech, about 90 words
+      if (d.type && d.type !== 'p') return false;
+      var s = String(d.text).replace(/\*\*/g, '').replace(/\[pause\]|(^|\s)\/\/(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').trim(), p = document.createElement('p');
+      p.textContent = s; box.appendChild(p); pcWords += s.split(' ').length;
+      return pcWords >= 90;
+    });
+    box.setAttribute('dir', rtl ? 'rtl' : 'ltr');
+    closeSheets(); pcT = 0; pcWpm = 0;
+    $('pcHint').textContent = pcWords < 20 ? 'This speech is too short to measure a pace. Open a longer one.' : 'Press Start, read the text aloud as you would on stage, and press Done at the end.';
+    $('pcGo').textContent = 'Start'; $('pcGo').hidden = pcWords < 20; $('pace').hidden = false;
+  });
+  $('pcNo').addEventListener('click', closePace);
+  $('pcGo').addEventListener('click', function () {
+    if (pcWpm) { var w = pcWpm; closePace(); setSpeed(w); return; }
+    if (!pcT) { pcT = performance.now(); $('pace').classList.add('go'); this.textContent = 'Done'; return; }
+    var got = pcWords / ((performance.now() - pcT) / 60000); pcT = 0; $('pace').classList.remove('go');
+    if (got < 60 || got > 250) { this.textContent = 'Start'; $('pcHint').textContent = 'That gave ' + Math.round(got) + ' words per minute, which is outside the usual range. Please try again.'; return; }
+    pcWpm = Math.round(got / 5) * 5; this.textContent = 'Use ' + pcWpm + ' wpm';
+    $('pcHint').textContent = 'You speak at about ' + pcWpm + ' words per minute.';
   });
 
   /* ---------- buttons ---------- */
@@ -1052,6 +1175,8 @@ function playerMain(DATA) {
   /* ---------- keyboard ---------- */
   document.addEventListener('keydown', function (e) {
     if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'range') return;
+    if (!$('pace').hidden) { if (e.code === 'Escape') closePace(); return; }
+    if (sheetOpen && e.target.tagName === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter')) return;   // operate the setting, not the playback
     var c = e.code, prev = rtl ? 'ArrowRight' : 'ArrowLeft', next = rtl ? 'ArrowLeft' : 'ArrowRight';
     // presentation clickers send PageDown / PageUp (some also "." or B for blank screen, F5 to start)
     var startKey = c === 'Space' || c === 'PageDown' || c === 'Period' || c === 'KeyB' || c === 'F5' || c === 'Enter' || c === 'NumpadEnter';
@@ -1093,9 +1218,9 @@ function playerMain(DATA) {
    Studio: document import, auto-structure, editor, library, export
    =================================================================== */
 (function () {
-  var MAMMOTH = 'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js';
-  var PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-  var PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  var MAMMOTH = 'vendor/mammoth.browser.min.js';
+  var PDFJS = 'vendor/pdf.min.js';
+  var PDFJS_WORKER = 'vendor/pdf.worker.min.js';
   var LIB_KEY = 'tpstudio_library';
 
   var $ = function (id) { return document.getElementById(id); };
@@ -1117,7 +1242,7 @@ function playerMain(DATA) {
     if (loaded[src]) return loaded[src];
     loaded[src] = new Promise(function (res, rej) {
       var s = document.createElement('script'); s.src = src; s.onload = res;
-      s.onerror = function () { delete loaded[src]; rej(new Error('Could not load the document reader. Check your internet connection and try again.')); };
+      s.onerror = function () { delete loaded[src]; rej(new Error('Could not load the document reader. Please reload Samer and try again.')); };
       document.head.appendChild(s);
     });
     return loaded[src];
@@ -1126,14 +1251,25 @@ function playerMain(DATA) {
   function fmtDate(t) { try { return new Date(t).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return ''; } }
 
   /* ---------- library (localStorage) ---------- */
-  function loadLib() { try { return JSON.parse(localStorage.getItem(LIB_KEY) || '[]') || []; } catch (e) { return []; } }
+  function loadLib() {
+    var raw = null;
+    try { raw = localStorage.getItem(LIB_KEY); var l = JSON.parse(raw || '[]'); if (Array.isArray(l)) return l; } catch (e) {}
+    try { if (raw) localStorage.setItem(LIB_KEY + '_damaged', raw); } catch (e) {}   // unreadable: keep a copy instead of overwriting it
+    return [];
+  }
   function saveLib(lib) {
-    try { localStorage.setItem(LIB_KEY, JSON.stringify(lib)); return true; }
+    try {
+      localStorage.setItem(LIB_KEY, JSON.stringify(lib));
+      if (lib.length && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});   // ask the browser not to clear them on its own
+      return true;
+    }
     catch (e) { note('Could not save: browser storage is full or blocked'); return false; }
   }
   function saveCurrent() {
     if (!cur.doc) return;
     var lib = loadLib(), i = lib.findIndex(function (x) { return x.id === cur.id; });
+    if (i < 0 && !cur.doc.paras.length) return;                                          // an empty new page is not a speech yet
+    if (i >= 0 && JSON.stringify(lib[i].doc) === JSON.stringify(cur.doc)) return;       // nothing changed
     var entry = { id: cur.id, updated: Date.now(), doc: cur.doc };
     if (i >= 0) lib[i] = entry; else lib.unshift(entry);
     lib.sort(function (a, b) { return b.updated - a.updated; });
@@ -1199,16 +1335,12 @@ function playerMain(DATA) {
 
   function median(a) { if (!a.length) return 0; var s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.floor(s.length / 2)]; }
   var RTL_CH = /[֐-׿؀-ۿݐ-ݿࢠ-ࣿיִ-﷿ﹰ-﻿]/g;
-  var pdfWorkerUrl = null;
   async function readPdf(buf) {
     await loadScript(PDFJS);
     var lib = window.pdfjsLib;
-    if (!pdfWorkerUrl) {   // load the worker as a same-origin blob so it also works offline and from a local file
-      var wr = await fetch(PDFJS_WORKER); if (!wr.ok) throw new Error('Could not load the document reader. Check your internet connection and try again.');
-      pdfWorkerUrl = URL.createObjectURL(new Blob([await wr.text()], { type: 'text/javascript' }));
-    }
-    lib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
-    var pdf = await lib.getDocument({ data: new Uint8Array(buf) }).promise;
+    if (/^https?:$/.test(location.protocol)) lib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+    else await loadScript(PDFJS_WORKER);   // opened as a local file: no worker allowed, so it runs in the page
+    var pdf = await lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
     var lines = [], pages = pdf.numPages;
     for (var pn = 1; pn <= pages; pn++) {
       var page = await pdf.getPage(pn), vpH = page.getViewport({ scale: 1 }).height;
@@ -1485,12 +1617,13 @@ function playerMain(DATA) {
     if (!file) return;
     var name = file.name || 'document', ext = name.split('.').pop().toLowerCase();
     if (ext === 'doc') { status('This is the old .doc format. In Word, choose File → Save As → Word Document (.docx), then upload that file.', 'err'); return; }
-    if (ext !== 'docx' && ext !== 'pdf') { status('Please choose a .docx or .pdf file.', 'err'); return; }
+    if (ext === 'json') { restoreBackup(file); return; }
+    if (['docx', 'pdf', 'txt', 'md'].indexOf(ext) < 0) { status('Please choose a .docx, .pdf or .txt file.', 'err'); return; }
     status('Reading “' + name + '”…', 'busy');
     try {
-      var buf = await file.arrayBuffer();
-      var blocks = ext === 'docx' ? await readDocx(buf) : await readPdf(buf);
-      var doc = autoStructure(blocks, name);
+      var buf = await file.arrayBuffer(), doc;
+      if (ext === 'txt' || ext === 'md') doc = docFromText(new TextDecoder().decode(buf), name.replace(/\.[^.]+$/, ''));
+      else doc = autoStructure(ext === 'docx' ? await readDocx(buf) : await readPdf(buf), name);
       if (!doc) throw new Error(ext === 'pdf' ? 'No selectable text found. This may be a scanned PDF. Try the Word version instead.' : 'No text found in this document.');
       doc.source = name;
       doc.paras = addKeyMessages(doc.paras); doc.keysAdded = true;
@@ -1506,6 +1639,43 @@ function playerMain(DATA) {
     }
   }
   window.TP_importFile = handleFile;   // used for testing
+
+  // plain text: one paragraph per line, with the editor's own marks (#, **, //, >) understood
+  function docFromText(text, title) {
+    var paras = textToParas(text); if (!paras.length) return null;
+    var dir = detectDir(text);
+    return { title: title, dir: dir, lang: dir === 'rtl' ? 'ar' : 'en', paras: paras };
+  }
+  function newBlank() {
+    cur = { id: uid(), doc: { title: 'New speech', dir: 'ltr', lang: 'en', paras: [], text: '', keysAdded: true } };
+    status(''); openEditor(); $('eText').focus();
+  }
+  $('blank1').addEventListener('click', newBlank);
+  $('blank2').addEventListener('click', newBlank);
+
+  /* ---------- backup: every speech in one file, restored without overwriting newer versions ---------- */
+  $('backupBtn').addEventListener('click', function () {
+    var lib = loadLib();
+    saveFile(JSON.stringify({ app: 'samer', version: 1, speeches: lib }), 'application/json', 'samer_backup_' + new Date().toISOString().slice(0, 10) + '.json');
+    note('Backed up ' + lib.length + (lib.length === 1 ? ' speech' : ' speeches'));
+  });
+  $('restoreBtn').addEventListener('click', function () { $('file').click(); });
+  async function restoreBackup(file) {
+    try {
+      var data = JSON.parse(await file.text());
+      if (!data || data.app !== 'samer' || !Array.isArray(data.speeches)) throw new Error('not a backup');
+      var lib = loadLib(), added = 0;
+      data.speeches.forEach(function (e) {
+        if (!e || !e.id || !e.doc || !Array.isArray(e.doc.paras)) return;
+        var i = lib.findIndex(function (x) { return x.id === e.id; });
+        if (i < 0) { lib.push(e); added++; }
+        else if ((+e.updated || 0) > lib[i].updated) { lib[i] = e; added++; }
+      });
+      lib.sort(function (a, b) { return b.updated - a.updated; });
+      if (!saveLib(lib)) return;
+      renderLib(); status(added ? 'Restored ' + added + (added === 1 ? ' speech.' : ' speeches.') : 'Everything in this backup is already here.', 'ok');
+    } catch (err) { status('This is not a Samer backup file.', 'err'); }
+  }
 
   $('pick').addEventListener('click', function () { $('file').click(); });
   $('file').addEventListener('change', function () { handleFile(this.files[0]); this.value = ''; });
@@ -1567,18 +1737,17 @@ function playerMain(DATA) {
   function renderLib() {
     var lib = loadLib(), box = $('lib'); box.innerHTML = '';
 
-    $('newBtn').hidden = lib.length === 0;
-    if (!lib.length) { box.innerHTML = '<div class="empty">No speeches yet. Upload a document to start.</div>'; return; }
+    ['newBtn', 'blank2', 'backupBtn'].forEach(function (id) { $(id).hidden = lib.length === 0; });
+    if (!lib.length) { box.innerHTML = '<div class="empty">No speeches yet. Upload a document, or write or paste one, to start.</div>'; return; }
     lib.forEach(function (e) {
       var d = e.doc, secs = d.paras.filter(function (p) { return p.sec; }).length;
-      var words = d.paras.reduce(function (s, p) { return s + spokenWords(p); }, 0);
       var c = document.createElement('div'); c.className = 'card'; c.title = 'Open in editor';
       c.innerHTML = '<div class="t"><b></b><small></small></div><div class="acts">' +
         '<button class="btn small primary" data-a="present">▶ Present</button>' +
         '<button class="more" data-a="more" aria-label="More actions" aria-haspopup="menu" aria-expanded="false">⋯</button></div>';
       c.querySelector('b').textContent = d.title || 'Untitled';
       c.querySelector('b').dir = 'auto';
-      c.querySelector('small').textContent = dur(words, d.dir) + ' min · ' + secs + ' sections · ' + (d.dir === 'rtl' ? 'Arabic · ' : '') + fmtDate(e.updated);
+      c.querySelector('small').textContent = dur(d.paras, d.dir) + ' min · ' + secs + ' sections · ' + (d.dir === 'rtl' ? 'Arabic · ' : '') + fmtDate(e.updated);
       c.addEventListener('click', function (ev) {
         if (ev.target.closest('.menu') && !ev.target.closest('button')) return;
         var a = ev.target.closest('button'), act = a ? a.dataset.a : 'edit';
@@ -1661,24 +1830,23 @@ function playerMain(DATA) {
     setView('text'); closeSetPop();
     window.scrollTo(0, 0); stats(); renderPreview();
   }
-  function wordsIn(t) { return plain(t).split(/\s+/).filter(Boolean).length; }
-  function spokenWords(p) { return p.type === 'key' ? 0 : wordsIn(p.text); }
   function readingWpm(dir) {   // same pace the teleprompter is set to, so estimates match
     try { var w = JSON.parse(localStorage.getItem('tp_settings_v2') || '{}').wpm; if (w > 0) return w; } catch (e) {}
     return (dir || (cur.doc && cur.doc.dir)) === 'rtl' ? 110 : 130;
   }
-  function dur(words, dir) { var s = Math.round(words / readingWpm(dir) * 60); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function clockText(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function dur(paras, dir) { return clockText(samerPace(paras, readingWpm(dir)).total); }
   function stats() {
-    var d = cur.doc, words = d.paras.reduce(function (s, p) { return s + spokenWords(p); }, 0);
+    var d = cur.doc, words = samerPace(d.paras, readingWpm()).words, time = dur(d.paras);
     var secs = d.paras.filter(function (p) { return p.sec; }).length;
-    $('eStats').textContent = dur(words) + ' min at ' + readingWpm() + ' wpm · ' + secs + (secs === 1 ? ' section · ' : ' sections · ') + words + ' words';
+    $('eStats').textContent = time + ' min at ' + readingWpm() + ' wpm · ' + secs + (secs === 1 ? ' section · ' : ' sections · ') + words + ' words';
     var sl = +d.slot || 0, f = $('eFit');
     if (sl) {
-      var ok = words / readingWpm() * 60 <= sl * 60 + 10;
-      f.className = ok ? 'fit-ok' : 'fit-over';
-      f.textContent = ok ? 'Fits your ' + sl + ' min slot ✓' : 'Too long for ' + sl + ' min · needs about ' + Math.ceil(words / sl / 5) * 5 + ' wpm';
+      var fit = samerFit(d.paras, readingWpm(), sl * 60);
+      f.className = fit.ok ? 'fit-ok' : 'fit-over';
+      f.textContent = fit.ok ? 'Fits your ' + sl + ' min slot ✓' : clockText(fit.over) + ' too long for ' + sl + ' min · cut about ' + fit.cut + ' words' + (fit.wpm ? ' or speak at ' + fit.wpm + ' wpm' : '');
     } else { f.className = ''; f.textContent = ''; }
-    $('pvInfo').textContent = dur(words) + ' at ' + readingWpm() + ' wpm' + (sl ? ' · slot ' + sl + ' min' : '');
+    $('pvInfo').textContent = time + ' at ' + readingWpm() + ' wpm' + (sl ? ' · slot ' + sl + ' min' : '');
   }
 
   /* ---------- typing: re-derive the layout, save, refresh preview ---------- */
@@ -1686,8 +1854,29 @@ function playerMain(DATA) {
   function reparse() {
     cur.doc.text = ta.value;
     cur.doc.paras = textToParas(ta.value);
+    if (!cur.doc.source) {   // written or pasted here: name and direction follow the text until set by hand
+      if (cur.doc.title === 'New speech' && cur.doc.paras.length) {
+        var tp = cur.doc.paras[0]; if (tp.type === 'title') $('eTitle').value = cur.doc.title = cap(plain(tp.text).replace(/\n/g, ' · '), 90);
+      }
+      if (!cur.doc.dirSet) { var dr = detectDir(ta.value); if (dr !== cur.doc.dir) { cur.doc.dir = dr; cur.doc.lang = dr === 'rtl' ? 'ar' : 'en'; $('eDir').value = dr; ta.dir = dr; } }
+    }
     saveSoon(); stats(); renderPreview(); syncCaret();
   }
+  // edits made by the app go through execCommand so the browser's own undo (Ctrl+Z) still works
+  function typeText(s) { ta.focus(); if (!document.execCommand('insertText', false, s)) ta.setRangeText(s, ta.selectionStart, ta.selectionEnd, 'end'); }
+  ta.addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.code !== 'KeyB') return;
+    e.preventDefault();
+    var a = ta.selectionStart, b = ta.selectionEnd, s = ta.value.slice(a, b); if (!s.trim() || s.indexOf('\n') >= 0) return;
+    typeText(/^\*\*[^*]+\*\*$/.test(s) ? s.slice(2, -2) : '**' + s.replace(/\*/g, '').trim() + '**' + (/\s$/.test(s) ? ' ' : ''));
+  });
+  $('eKeys').addEventListener('click', function () {
+    flush(); closeSetPop();
+    var before = cur.doc.paras.length, next = addKeyMessages(cur.doc.paras), n = next.length - before;
+    if (!n) { note('No further key messages found'); return; }
+    ta.focus(); ta.select(); typeText(parasToText(next)); reparse();
+    note('Added ' + n + (n === 1 ? ' key message' : ' key messages') + '. Ctrl+Z undoes it');
+  });
   ta.addEventListener('input', function () { clearTimeout(parseTimer); parseTimer = setTimeout(reparse, 200); });
   ['click', 'keyup', 'focus'].forEach(function (ev) { ta.addEventListener(ev, function () { setTimeout(syncCaret, 0); }); });
   ta.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== ta) previewFocus(-1); }, 60); });
@@ -1717,10 +1906,10 @@ function playerMain(DATA) {
     ps.forEach(function (p, i) {
       if (p.sec) {
         n++;
-        var w = 0; for (var j = i; j < ps.length && (j === i || !ps[j].sec); j++) w += spokenWords(ps[j]);
+        var j = i + 1; while (j < ps.length && !ps[j].sec) j++;
         var lab = document.createElement('div'); lab.className = 'seclab'; lab.dir = 'ltr';
         lab.innerHTML = '<span></span><span></span>';
-        lab.firstChild.textContent = n + ' · ' + p.sec; lab.lastChild.textContent = dur(w);
+        lab.firstChild.textContent = n + ' · ' + p.sec; lab.lastChild.textContent = dur(ps.slice(i, j));
         frag.appendChild(lab);
       }
       var el = document.createElement('p');
@@ -1779,7 +1968,7 @@ function playerMain(DATA) {
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSetPop(); });
   $('eSlot').addEventListener('input', function () { var v = parseFloat(this.value); cur.doc.slot = v > 0 ? v : null; saveSoon(); stats(); });
   $('eDir').addEventListener('change', function () {
-    cur.doc.dir = this.value; cur.doc.lang = this.value === 'rtl' ? 'ar' : 'en'; ta.dir = this.value; saveSoon(); renderPreview();
+    cur.doc.dirSet = true; cur.doc.dir = this.value; cur.doc.lang = this.value === 'rtl' ? 'ar' : 'en'; ta.dir = this.value; saveSoon(); renderPreview();
   });
 
   $('eTitle').addEventListener('input', function () { cur.doc.title = this.value; saveSoon(); });
@@ -1792,10 +1981,33 @@ function playerMain(DATA) {
      5. Teleprompter file builder (Present + Export)
      =================================================================== */
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function buildPlayerHTML(doc, embedded, demo) {
+  var LATIN = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
+  var LATIN_EXT = 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF';
+  var ARABIC = 'U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC';
+  var FONTS = {
+    latin: [['Inter', 'inter-latin-wght-normal', '100 900', LATIN], ['Inter', 'inter-latin-ext-wght-normal', '100 900', LATIN_EXT],
+      ['Source Serif 4', 'source-serif-4-latin-wght-normal', '200 900', LATIN], ['Source Serif 4', 'source-serif-4-latin-ext-wght-normal', '200 900', LATIN_EXT]],
+    ar: [['Tajawal', 'tajawal-arabic-500-normal', '500', ARABIC], ['Tajawal', 'tajawal-latin-500-normal', '500', LATIN],
+      ['Tajawal', 'tajawal-arabic-800-normal', '800', ARABIC], ['Tajawal', 'tajawal-latin-800-normal', '800', LATIN],
+      ['Noto Naskh Arabic', 'noto-naskh-arabic-arabic-500-normal', '500', ARABIC], ['Noto Naskh Arabic', 'noto-naskh-arabic-latin-500-normal', '500', LATIN],
+      ['Noto Naskh Arabic', 'noto-naskh-arabic-arabic-700-normal', '700 800', ARABIC], ['Noto Naskh Arabic', 'noto-naskh-arabic-latin-700-normal', '700 800', LATIN]]
+  };
+  function fontFace(x, src) { return "@font-face{font-family:'" + x[0] + "';font-weight:" + x[2] + ";font-display:swap;src:url(" + src + ") format('woff2');unicode-range:" + x[3] + '}\n'; }
+  function fontCSS(list) { return list.map(function (x) { return fontFace(x, 'fonts/' + x[1] + '.woff2'); }).join(''); }
+  // exported files carry their fonts inside, so they look the same on any device without internet
+  async function fontCSSEmbedded(doc) {
+    var ext = /[\u0100-\u024F\u1E00-\u1EFF]/.test(doc.text || ''), css = '';
+    var list = FONTS[doc.dir === 'rtl' ? 'ar' : 'latin'].filter(function (x) { return ext || x[3] !== LATIN_EXT; });
+    try {
+      for (var i = 0; i < list.length; i++) {
+        var res = await fetch('fonts/' + list[i][1] + '.woff2'); if (!res.ok) throw new Error('font');
+        css += fontFace(list[i], 'data:font/woff2;base64,' + b64(new Uint8Array(await res.arrayBuffer())));
+      }
+      return css;
+    } catch (e) { return ''; }   // Samer opened as a local file: the export uses the device's own fonts
+  }
+  function buildPlayerHTML(doc, embedded, demo, fontStyles) {
     var ar = doc.dir === 'rtl';
-    var fonts = ar ? 'family=Tajawal:wght@400;500;700;800&family=Noto+Naskh+Arabic:wght@400;600;700'
-                   : 'family=Inter:wght@400;500;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700';
     var paras = doc.paras.map(function (p) { return { text: cleanText(p.text), type: p.type, short: !!p.short, sec: p.sec ? String(p.sec).trim() : null }; })
                          .filter(function (p) { return p.text; });
     if (!paras.length) paras = [{ text: '(empty)', type: 'p', short: false, sec: 'Start' }];
@@ -1805,20 +2017,21 @@ function playerMain(DATA) {
     return '<!doctype html>\n<html lang="' + esc(data.lang) + '" data-theme="dark" data-font="sans" data-script="' + (ar ? 'ar' : 'latin') + '">\n<head>\n' +
       '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">\n' +
       '<meta name="theme-color" content="#000000">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n' +
-      '<title>' + esc(data.title) + '</title>\n<link rel="icon" type="image/svg+xml" href="' + LOGO_URI + '">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
-      '<link href="https://fonts.googleapis.com/css2?' + fonts + '&display=swap" rel="stylesheet">\n' +
-      '<style>' + $('tpl-css').textContent + '</style>\n</head>\n<body>' + $('tpl-body').textContent +
-      '<script>\n(' + playerMain.toString() + ')(' + json + ');\n<\/script>\n</body>\n</html>\n';
+      '<title>' + esc(data.title) + '</title>\n<link rel="icon" type="image/svg+xml" href="' + LOGO_URI + '">\n' +
+      '<style>' + (fontStyles != null ? fontStyles : fontCSS(FONTS[ar ? 'ar' : 'latin'])) + $('tpl-css').textContent + '</style>\n</head>\n<body>' + $('tpl-body').textContent +
+      '<script>\n' + samerPace.toString() + '\n' + samerFit.toString() + '\n(' + playerMain.toString() + ')(' + json + ');\n<\/script>\n</body>\n</html>\n';
   }
   function slug(s) { return String(s || 'speech').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_').slice(0, 60) || 'speech'; }
-  function exportHTML() {
-    var html = buildPlayerHTML(cur.doc, false);
-    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = 'samer_' + slug(cur.doc.title) + '.html';
-    document.body.appendChild(a); a.click(); a.remove();
+  async function exportHTML() {
+    ensureText(cur.doc);
+    var doc = cur.doc, html = buildPlayerHTML(doc, false, false, await fontCSSEmbedded(doc));
+    var name = 'samer_' + slug(doc.title) + '.html';
+    saveFile(html, 'text/html', name); note('Exported ' + name);
+  }
+  function saveFile(content, type, name) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type: type + ';charset=utf-8' }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-    note('Exported ' + a.download);
   }
 
   var playerOpen = false;
@@ -1830,13 +2043,13 @@ function playerMain(DATA) {
     f.title = 'Samer teleprompter';
     f.srcdoc = buildPlayerHTML(cur.doc, true);
     f.addEventListener('load', function () { try { f.contentWindow.focus(); } catch (e) {} });
-    box.appendChild(f); box.hidden = false; document.body.style.overflow = 'hidden';
+    behind(true); box.appendChild(f); box.hidden = false; document.body.style.overflow = 'hidden';
     if (!playerOpen) { playerOpen = true; try { history.pushState({ tp: 1 }, ''); } catch (e) {} }
   }
   function closePlayer(fromPop) {
     if (!playerOpen) return;
     playerOpen = false;
-    $('player').hidden = true; $('player').innerHTML = ''; document.body.style.overflow = '';
+    $('player').hidden = true; $('player').innerHTML = ''; behind(false); document.body.style.overflow = '';
     if (!fromPop) { try { history.back(); } catch (e) {} }
     if (!$('home').hidden) renderLib();
     else if (cur.doc) { stats(); renderPreview(); }   // wpm may have changed in the player
@@ -1860,11 +2073,14 @@ function playerMain(DATA) {
         (never sent to any server), shown as a QR code + copy/share link
      =================================================================== */
   var PUBLIC_URL = 'https://jn12555.github.io/samer/';   // published address, so links made from a local copy still open on a phone
-  var QR_LIB = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+  var QR_LIB = 'vendor/qrcode.js';
   var SEP = '\u0001';
-  function b64u(bytes) {
+  function b64(bytes) {
     var s = ''; for (var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return btoa(s);
+  }
+  function b64u(bytes) {
+    return b64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
   function unb64u(s) {
     s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
@@ -1893,7 +2109,7 @@ function playerMain(DATA) {
   async function openSend() {
     if (!$('editor').hidden) flush();
     var dlg = $('sendDlg'), box = $('qrBox'); box.innerHTML = '<div class="qrmsg">Preparing…</div>';
-    $('sendNote').textContent = ''; dlg.hidden = false;
+    $('sendNote').textContent = ''; behind(true); dlg.hidden = false; $('sendX').focus();
     var base = appBase(), packed = await packDoc(cur.doc);
     if (!base) {
       box.innerHTML = '<div class="qrmsg">Send to phone works once Samer is published online (for example on GitHub Pages). This copy was opened from a file on this computer, which your phone cannot reach.</div>';
@@ -1905,7 +2121,7 @@ function playerMain(DATA) {
     if (/localhost|127\.0\.0\.1/.test(base)) $('sendNote').textContent = 'Test link: this copy runs on localhost, so it only opens on this computer.';
     try { await loadScript(QR_LIB); }
     catch (e) {   // offline: the QR library could not be loaded, but the link itself still works
-      box.innerHTML = '<div class="qrmsg">The QR code needs an internet connection. You can still use <b>Copy link</b> or <b>Share</b>.</div>';
+      box.innerHTML = '<div class="qrmsg">The QR code could not be made. You can still use <b>Copy link</b> or <b>Share</b>.</div>';
       $('sendSub').textContent = 'Send the link to your phone. The speech opens ready to present.'; return;
     }
     try {
@@ -1919,7 +2135,7 @@ function playerMain(DATA) {
       $('sendSub').textContent = 'Send the link to your phone. The speech opens ready to present.';
     }
   }
-  function closeSend() { $('sendDlg').hidden = true; }
+  function closeSend() { $('sendDlg').hidden = true; behind(false); }
   $('eSend').addEventListener('click', openSend);
   $('sendX').addEventListener('click', closeSend);
   $('sendDlg').addEventListener('click', function (e) { if (e.target === this) closeSend(); });
@@ -1938,12 +2154,21 @@ function playerMain(DATA) {
     try {
       var doc = await unpackDoc(m[1]);
       var h = 0; for (var i = 0; i < m[1].length; i++) h = (h * 31 + m[1].charCodeAt(i)) | 0;
-      cur = { id: 'link-' + (h >>> 0).toString(36), doc: doc }; saveCurrent();
+      var id = 'link-' + (h >>> 0).toString(36), had = loadLib().find(function (x) { return x.id === id; });
+      cur = { id: id, doc: had ? had.doc : doc }; saveCurrent();   // already opened here before: keep the edits made since
       history.replaceState(null, '', location.pathname + location.search);
       renderLib(); present();
     } catch (e) {
       console.error(e); status('This link could not be opened. It may be incomplete. Ask for the link again.', 'err');
     }
+  }
+
+  /* ---------- open dialogs: everything behind them is out of reach for keyboard and screen readers ---------- */
+  var openerEl = null;
+  function behind(off) {
+    if (off && !$('home').inert) openerEl = document.activeElement;
+    $('home').inert = $('editor').inert = off;
+    if (!off && openerEl && openerEl.isConnected) openerEl.focus({ preventScroll: true });
   }
 
   /* ---------- side bar: About me / Read me ---------- */
@@ -1952,8 +2177,8 @@ function playerMain(DATA) {
     $('tabAbout').setAttribute('aria-pressed', tab === 'about'); $('tabReadme').setAttribute('aria-pressed', tab === 'readme');
     document.querySelector('.sidePanel').scrollTop = 0;
   }
-  function openSide(tab) { sideTab(tab); $('side').hidden = false; document.body.style.overflow = 'hidden'; document.querySelector('.sidePanel .icon').focus(); }
-  function closeSide() { $('side').hidden = true; document.body.style.overflow = ''; }
+  function openSide(tab) { sideTab(tab); behind(true); $('side').hidden = false; document.body.style.overflow = 'hidden'; document.querySelector('.sidePanel .icon').focus(); }
+  function closeSide() { $('side').hidden = true; document.body.style.overflow = ''; behind(false); }
   document.querySelectorAll('[data-side]').forEach(function (b) { b.addEventListener('click', function () { openSide(b.dataset.side); }); });
   document.querySelectorAll('.sidetabs [data-tab]').forEach(function (b) { b.addEventListener('click', function () { sideTab(b.dataset.tab); }); });
   $('side').addEventListener('click', function (e) { if (e.target.closest('[data-close]')) closeSide(); });
@@ -2021,7 +2246,9 @@ function playerMain(DATA) {
   }
   window.TP_sha256 = sha256hex;   // used to set the password hash
   var started = false;
-  function startApp() { if (started) return; started = true; renderLib(); mountDemo(); openSharedLink(); }
+  function startApp() { if (started) return; started = true;
+    var fs = document.createElement('style'); fs.textContent = fontCSS(FONTS.latin.slice(0, 2).concat(FONTS.ar.slice(0, 4))); document.head.appendChild(fs);
+    renderLib(); mountDemo(); openSharedLink(); }
   $('gateForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     var h = await sha256hex('samer:' + $('gatePw').value);

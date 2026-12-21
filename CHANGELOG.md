@@ -1,0 +1,27 @@
+# Changelog
+
+## 1.0 · 21 December 2026
+
+**On stage**
+- New pacing: every paragraph gets the time its words need, so the text stays with the speaker
+- Measure my speaking pace: read a passage aloud and Samer sets the speed
+- Pause marks add one second; titles and key messages no longer count as speech
+- The slot clock stops at the end and shows how the speech landed; a speech that is too long says how many words to cut
+- With venue Wi-Fi that is connected but dead, the saved copy opens after three seconds
+
+**Writing and keeping**
+- Write or paste a speech directly, or import .txt files; Ctrl+B for emphasis; suggestions for missing key messages
+- Back up all speeches to one file and restore them on any device
+- Reopening a shared link keeps the edits made on that device; damaged storage is set aside instead of overwritten
+
+**Security and privacy**
+- Fonts and document readers ship with the app; the browser refuses connections to any other server
+- PDF reader runs with its safe setting (CVE-2024-4367)
+
+**Quality**
+- Labelled controls, keyboard focus kept inside open panels, reduced-motion support
+- Exported files carry their fonts
+- Automated tests in `tests/`
+
+## Beta · 10 October 2026
+- First published version

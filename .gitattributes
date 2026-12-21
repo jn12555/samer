@@ -1,0 +1,6 @@
+* text=auto eol=lf
+vendor/* -text
+*.woff2 binary
+*.png binary
+*.pdf binary
+*.docx binary
