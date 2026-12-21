@@ -4,20 +4,29 @@ const http = require('http'), fs = require('fs'), path = require('path'), os = r
 const APP = path.join(__dirname, '..'), FIX = path.join(__dirname, 'fixtures');
 const EDGE = process.env.EDGE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const si = process.argv.indexOf('--shots'), SHOTS = si > 0 ? process.argv[si + 1] : null;
-const only = process.argv.slice(2, si > 0 ? si : undefined);
+const ai = process.argv.indexOf('--app'), BASE = ai > 0 ? process.argv[ai + 1] + '/' : '', V2 = BASE === 'next/';
+const only = process.argv.slice(2).filter((a, i, l) => !/^--/.test(a) && !/^--/.test(l[i - 1] || ''));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let failed = 0, passed = 0;
+
+// fake microphone: 2.6 s of syllable-like noise, 1.9 s of quiet room, repeated
+function speechWav(file) {
+  const R = 16000, n = Math.round(R * 4.5), b = Buffer.alloc(44 + n * 2);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(R, 24); b.writeUInt32LE(R * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) { const t = i / R, on = t < 2.6, env = on ? 0.25 + 0.75 * Math.abs(Math.sin(t * 13)) : 0, v = on ? (Math.sin(t * 880) + Math.sin(t * 1500) * 0.6 + Math.random() - 0.5) * 0.16 * env : 0; b.writeInt16LE(Math.round((v + (Math.random() - 0.5) * 0.002) * 32767), 44 + i * 2); }
+  fs.writeFileSync(file, b); return file;
+}
 
 async function session(name, port, run) {
   let mode = 'up'; const problems = [];
   const server = http.createServer((q, r) => {
     if (mode === 'hang') return;
-    let u = q.url.split('?')[0]; if (u === '/') u = '/index.html';
+    let u = q.url.split('?')[0]; if (u.endsWith('/')) u += 'index.html';
     fs.readFile(path.join(APP, u), (e, b) => { r.writeHead(e ? 404 : 200, { 'Content-Type': TYPES[path.extname(u)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(e ? '' : b); });
   }).listen(port);
   const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'samer-'));
-  const edge = spawn(EDGE, ['--headless=new', '--remote-debugging-port=' + (port + 100), '--user-data-dir=' + prof, '--no-first-run', '--window-size=1280,820', '--allow-file-access-from-files=false', 'about:blank'], { stdio: 'ignore' });
+  const edge = spawn(EDGE, ['--headless=new', '--remote-debugging-port=' + (port + 100), '--user-data-dir=' + prof, '--no-first-run', '--window-size=1280,820', '--allow-file-access-from-files=false', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-audio-capture=' + speechWav(path.join(prof, 'mic.wav')).replace(/\\/g, '/'), 'about:blank'], { stdio: 'ignore' });
   let tab;
   for (let i = 0; i < 60 && !tab; i++) { try { tab = (await (await fetch('http://127.0.0.1:' + (port + 100) + '/json')).json()).find((t) => t.type === 'page'); } catch (e) {} if (!tab) await sleep(250); }
   const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r));
@@ -37,7 +46,7 @@ async function session(name, port, run) {
   const T = {
     port, cmd, problems, setMode: (m) => (mode = m),
     ev: async (code) => { const r = await cmd('Runtime.evaluate', { expression: '(async()=>{' + code + '\n})()', awaitPromise: true, returnByValue: true, userGesture: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; },
-    go: async (q = '', base) => { await cmd('Page.navigate', { url: (base || 'http://localhost:' + port + '/') + q }); await sleep(1200); },
+    go: async (q = '', base) => { await cmd('Page.navigate', { url: (base || 'http://localhost:' + port + '/' + BASE) + q }); await sleep(500); for (let i = 0; i < 40; i++) { try { if (await T.ev(`return document.readyState==='complete'&&!!id('home')`)) break; } catch (e) {} await sleep(150); } await sleep(500); },
     unlock: async (base) => { await T.go('', base); await T.ev(`localStorage.setItem('samer_unlocked',SAMER_PASS_HASH)`); await T.go('?open', base); },
     shot: async (n) => { if (SHOTS) fs.writeFileSync(path.join(SHOTS, n + '.png'), Buffer.from((await cmd('Page.captureScreenshot', { format: 'png' })).data, 'base64')); },
     fix: (n) => `fixture('${fs.readFileSync(path.join(FIX, n)).toString('base64')}','${n}')`,
@@ -87,6 +96,28 @@ const GROUPS = {
     const p = await T.ev(`const {W,d,$}=player();$('rsClose').click();await sleep(400);id('ePresent').click();await sleep(900);const q=player();q.$('rGo').click();const now=q.W.performance.now.bind(q.W.performance);let add=0;q.W.performance.now=()=>now()+add;await sleep(100);const words=samerPace(lib()[0].doc.paras,240).words;const rest=lib()[0].doc.paras.reduce((n,p)=>n+(p.type==='title'?2.5:p.type==='key'?2:(p.text.split('//').length-1)),0);add=words/120*60000+rest*1000;for(let i=0;i<60&&q.$('result').hidden;i++)q.vp.click();const s=q.$('rsText').textContent;return [s,q.$('rsUse').hidden]`);
     T.check('own pace is worked out', /about 1[012]\d words/.test(p[0]) && p[1] === false, p);
   },
+  // 2.0: the text follows the voice, time light, start page, coloured editor
+  voice: async (T) => {
+    if (!V2) return;
+    await T.unlock();
+    await T.ev(`id('sample1').click();const s=id('eSlot');s.value=3;s.dispatchEvent(new Event('input'));localStorage.setItem('tp_settings_v2',JSON.stringify({wpm:90,countdown:false,view:'phrase',hand:'voice'}));await sleep(600);id('ePresent').click()`); await sleep(1000); await T.shot('v2-ready');
+    const v = await T.ev(`const {W,d,$}=player();$('rGo').click();await sleep(500);$('scrub').value=150;$('scrub').dispatchEvent(new W.Event('input'));
+      let talk=0,quiet=0,offFor=0,last=+$('scrub').value,seenOn=false,seenOff=false,dim=false;const t0=performance.now();
+      while(performance.now()-t0<13000){await sleep(60);const on=$('mic').classList.contains('talk'),x=+$('scrub').value,n=x-last;last=x;if(on){seenOn=true;offFor=0;talk+=n;if(d.querySelector('.wd.rd'))dim=true}else{offFor+=60;if(seenOn)seenOff=true;if(offFor>700)quiet+=n}}
+      const lit=d.body.classList.contains('lit'),dash=d.querySelector('#edge .fg').style.strokeDasharray;return {seenOn,seenOff,talk,quiet,dim,lit,dash,mic:!$('mic').hidden}`);
+    T.check('moves while speaking, waits in silence', v.seenOn && v.seenOff && v.talk > 25 && Math.abs(v.quiet) <= v.talk * 0.12, v);
+    T.check('spoken words step back, time light runs', v.dim && v.lit && parseFloat(v.dash) > 40, v); await T.shot('v2-stage');
+    const off = await T.ev(`const {d,$}=player();$('bPlay').click();await sleep(150);const h=$('mic').hidden;$('bBack').click();await sleep(300);return h`);
+    T.check('the microphone is off when the text stops', off === true);
+    const w = await T.ev(`const ta=id('eText'),hi=id('eHi'),out=[];for(const px of [0,520,390]){document.querySelector('.paper').style.width=px?px+'px':'';await sleep(80);ta.style.height='0px';const a=ta.scrollHeight;ta.style.height='';hi.style.minHeight='0';out.push([a,hi.offsetHeight]);hi.style.minHeight=''}document.querySelector('.paper').style.width='';return out`);
+    T.check('coloured page wraps exactly like the text', w.every(([a, b]) => Math.abs(a - b) <= 2), w); await T.shot('v2-editor');
+    const i = await T.ev(`const ta=id('eText'),b=k=>document.querySelector('[data-ins='+k+']').click();let p=ta.value.indexOf('local communities');ta.focus();ta.setSelectionRange(p+2,p+2);b('em');const em=ta.value.includes('**local** communities');p=ta.value.indexOf('unique.');ta.setSelectionRange(p,p);b('pause');const pa=ta.value.includes('unique. //');b('key');const k=/^> Key message$/m.test(ta.value);p=ta.value.indexOf('Over the next');ta.setSelectionRange(p,p);b('sec');const s=/^# Section name\\nOver the next/m.test(ta.value);const n=id('eStrip').querySelectorAll('button').length;for(let q=0;q<4;q++)document.execCommand('undo');await sleep(300);return [em,pa,k,s,n,/^# Section name/m.test(ta.value),id('eHi').querySelectorAll('.fig').length]`);
+    T.check('buttons add emphasis, pause, key message and section; undo works', i[0] && i[1] && i[2] && i[3] && !i[5] && i[6] >= 3, i);
+    const h = await T.ev(`id('eBack').click();id('blank2').click();return 1`); await T.cmd('Input.insertText', { text: 'Good evening.\nThis is a second speech for the list, long enough to have a length of its own.\nThank you.' }); await sleep(800);
+    const m = await T.ev(`id('eBack').click();await sleep(400);return [document.querySelectorAll('#lib .card.lead').length,document.querySelectorAll('#lib .card').length,document.querySelectorAll('#lib .strip span').length,id('drop').classList.contains('gone')]`);
+    T.check('start page leads with the latest speech', m[0] === 1 && m[1] === 2 && m[2] >= 4 && m[3], m); await T.shot('v2-home');
+    await T.cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] }); await sleep(300); await T.shot('v2-light'); await T.ev(`document.querySelectorAll('#lib .card')[1].click();await sleep(400)`); await T.shot('v2-light-editor');
+  },
   // writing, pasting, importing, keeping
   studio: async (T) => {
     await T.go(); T.check('locked before the password', await T.ev(`return getComputedStyle(id('home')).display==='none'`));
@@ -128,7 +159,7 @@ const GROUPS = {
     const n = await T.ev(`await navigator.serviceWorker.ready;return (await (await caches.open('samer-1.0')).keys()).length`);
     T.check('everything is stored for offline use', n >= 24, n);
     await T.go('?z'); T.setMode('hang');
-    const t0 = Date.now(); T.cmd('Page.navigate', { url: 'http://localhost:' + T.port + '/' }).catch(() => {}); let ok = false; await sleep(1000);
+    const t0 = Date.now(); T.cmd('Page.navigate', { url: 'http://localhost:' + T.port + '/' + BASE }).catch(() => {}); let ok = false; await sleep(1000);
     while (!ok && Date.now() - t0 < 12000) { await sleep(200); try { ok = await T.ev(`return !!document.querySelector('#lib .card')&&performance.now()<11000`); } catch (e) {} }
     T.check('dead Wi-Fi: opens from the saved copy within 6 s', ok && Date.now() - t0 < 6000, Date.now() - t0);
     const f = await T.ev(`await TP_importFile(${T.fix('speech.docx')});await sleep(400);return lib()[0].doc.source`);
@@ -144,7 +175,7 @@ const GROUPS = {
     const ph = await T.ev(`const {W,d,$,vp}=player();d.querySelector('#shSet .chips[data-k=view] [data-v=phrase]').click();d.querySelector('#shSet .chips[data-k=hand] [data-v="1"]').click();await sleep(200);let bad=0;const key=k=>d.dispatchEvent(new W.KeyboardEvent('keydown',{code:k,bubbles:true,cancelable:true}));for(let i=0;i<30;i++){const r=$('phNow').getBoundingClientRect(),n=$('phNext').getBoundingClientRect();if(r.top<60||n.bottom>innerHeight-140||r.right>innerWidth)bad++;if(i===12)W.__p=1;key('ArrowRight')}for(let i=0;i<14;i++)key('ArrowLeft');await sleep(300);return bad`); await T.shot('phone-phrase');
     T.check('phone: every phrase fits', ph === 0, ph);
     await T.cmd('Emulation.clearDeviceMetricsOverride');
-    const base = 'file:///' + path.join(APP, 'index.html').replace(/\\/g, '/').replace(/ /g, '%20'); await T.unlock(base);
+    const base = 'file:///' + path.join(APP, BASE, 'index.html').replace(/\\/g, '/').replace(/ /g, '%20'); await T.unlock(base);
     const fonts = `await document.fonts.load('500 20px Inter');return [...document.fonts].filter(f=>f.status==='loaded').length`;
     T.check('local file: fonts load', (await T.ev(fonts)) > 0);
     for (const f of ['speech.docx', 'speech.pdf']) if (fs.existsSync(path.join(FIX, f))) { const r = await T.ev(`await TP_importFile(${T.fix(f)});await sleep(500);const s=lib()[0]&&lib()[0].doc.source;id('eBack').click();return [s,id('status').textContent]`); T.check('local file: ' + f, r[0] === f, r); }
@@ -153,6 +184,7 @@ const GROUPS = {
 };
 (async () => {
   const t = Date.now(), names = Object.keys(GROUPS).filter((n) => !only.length || only.includes(n));
-  await Promise.all(names.map((n) => session(n, 8810 + Object.keys(GROUPS).indexOf(n), GROUPS[n])));
+  const go = (l) => Promise.all(l.map((n) => session(n, 8810 + Object.keys(GROUPS).indexOf(n), GROUPS[n])));
+  await go(names.filter((n) => n !== 'voice')); if (V2) await go(names.filter((n) => n === 'voice'));   // the voice test measures time, so it runs alone
   console.log(`\n${passed} passed, ${failed} failed, ${((Date.now() - t) / 1000).toFixed(0)} s`); process.exit(failed ? 1 : 0);
 })();
