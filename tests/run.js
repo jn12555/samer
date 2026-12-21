@@ -63,12 +63,29 @@ const GROUPS = {
     T.check('jumping while playing keeps the new place', j[1] > j[0] && j[1] < j[0] + 300, j);
     const s = await T.ev(`const {W,d,$}=player();$('slotR').value=2;$('slotR').dispatchEvent(new W.Event('input'));const f=d.querySelector('[data-k=fs]');f.value=60;f.dispatchEvent(new W.Event('input'));await sleep(200);return $('slotV').textContent`);
     T.check('time slot label survives a settings change', s === '2:00', s);
-    const e = await T.ev(`const {W,$,vp}=player();$('scrub').value=975;$('scrub').dispatchEvent(new W.Event('input'));for(let i=0;i<60&&!/End/.test($('toast').textContent);i++)await sleep(250);const a=$('tPace').textContent;await sleep(2500);vp.dispatchEvent(new W.Event('scroll'));await sleep(200);return [$('toast').textContent,$('bPlay').getAttribute('aria-label'),a,$('tPace').textContent]`);
+    const e = await T.ev(`const {W,$,vp}=player();$('scrub').value=975;$('scrub').dispatchEvent(new W.Event('input'));for(let i=0;i<60&&$('result').hidden;i++)await sleep(250);const a=$('tPace').textContent;await sleep(2500);vp.dispatchEvent(new W.Event('scroll'));await sleep(200);const r=$('rsTitle').textContent+$('rsTime').textContent+$('rsTab').children.length;$('rsClose').hidden;$('result').hidden=true;return [r,$('bPlay').getAttribute('aria-label'),a,$('tPace').textContent]`);
     T.check('ends by itself and stops the slot clock', /End of speech/.test(e[0]) && e[1] === 'Play' && e[2] === e[3], e);
     const m = await T.ev(`const {W,$}=player();$('bPace').click();const n=$('pcText').innerText.trim().split(/\\s+/).length;$('pcGo').click();const real=W.performance.now,now=real.bind(W.performance);W.performance.now=()=>now()+40000;$('pcGo').click();W.performance.now=real;$('pcGo').click();return [n,lib()&&JSON.parse(localStorage.getItem('tp_settings_v2')).wpm]`);
     T.check('measured pace is applied', Math.abs(m[1] - m[0] * 1.5) <= 5, m);
     const k = await T.ev(`const {W,d,$}=player();$('bSet').click();const names=[...d.querySelectorAll('#shSet input,#shSet .sw')].every(x=>x.getAttribute('aria-label'));$('scrim').click();await sleep(400);$('bBack').click();await sleep(300);return [names,W.getComputedStyle?1:1,id('home').inert||id('editor').inert]`);
     T.check('settings are named, focus returns to the editor', k[0] && k[2] === false, k);
+  },
+  // one phrase at a time: breaks, timing, advancing by hand, result
+  phrase: async (T) => {
+    await T.unlock();
+    const b = await T.ev(`const f=(t,r)=>samerPhrases(t,r).map(x=>x.words.map(w=>w.w).join(' '));return [f('I thank the Ministry of Culture, Forests and Rivers of Sampleland for opening its doors to everyone.'),f('Three years ago in Newtown, the first meeting of this group brought together more than 300 participants from 50 countries.'),f('They want **real encounters**. // Then we listen.'),f('It grew by 1.5 per cent, said Dr. Smith.')]`);
+    T.check('names and figures are not split', !b[0].some((x) => /(Culture,|Forests)$/.test(x)) && b[1].some((x) => /300 participants/.test(x)) && b[1].every((x) => !/300$/.test(x)), b);
+    T.check('pause marks end a phrase, decimals and titles do not', b[2].join('|') === 'They want real encounters.|Then we listen.' && b[3].join(' ').includes('Dr. Smith') && !b[3].some((x) => /(1\\.|Dr\\.)$/.test(x)), b.slice(2));
+    await T.ev(`id('sample1').click();localStorage.setItem('tp_settings_v2',JSON.stringify({wpm:240,countdown:false,view:'phrase'}));id('ePresent').click()`); await sleep(1100); await T.shot('ready');
+    const a = await T.ev(`const {W,$}=player(),say=()=>$('phNow').textContent,seen=[say()],at=[0];$('rGo').click();const t0=W.performance.now();while(seen.length<7&&W.performance.now()-t0<15000){await Promise.race([new Promise(r=>W.requestAnimationFrame(r)),sleep(100)]);if(say()!==seen[seen.length-1]){seen.push(say());at.push(+((W.performance.now()-t0)/1000).toFixed(2))}}$('bPlay').click();return {seen,at}`);
+    T.check('phrases run on time from the first one', /^Welcome Remarks/.test(a.seen[0]) && a.seen[1] === 'Excellencies,' && Math.abs(a.at[1] - 2.5) < 0.3 && Math.abs(a.at[2] - 3.7) < 0.3, a); await T.shot('phrase');
+    const h = await T.ev(`const {W,d,$,vp}=player();d.querySelector('#shSet .chips[data-k=hand] [data-v="1"]').click();$('scrub').value=0;$('scrub').dispatchEvent(new W.Event('input'));await sleep(200);$('bPlay').click();await sleep(700);const first=$('phNow').textContent;await sleep(2600);const stays=first===$('phNow').textContent;const all=[];let bad=0;
+      const key=k=>d.dispatchEvent(new W.KeyboardEvent('keydown',{code:k,bubbles:true,cancelable:true}));for(let i=0;i<60&&$('result').hidden;i++){const e=$('phNow'),r=e.getBoundingClientRect(),n=$('phNext').getBoundingClientRect();all.push(e.className.slice(5)+e.textContent);if(r.top<60||n.bottom>innerHeight-130||e.scrollWidth>e.clientWidth+2)bad++;await sleep(45);i%2?key('PageDown'):vp.click()}
+      return {first,stays,n:all.length,repeats:all.filter((x,i)=>x===all[i-1]).length,bad,cue:all.some(x=>/^key/.test(x)),last:all[all.length-1],end:!$('result').hidden,rows:$('rsTab').children.length}`);
+    T.check('by hand: waits, then a tap or Page Down moves on', /^Welcome Remarks/.test(h.first) && h.stays && h.repeats === 0 && h.n === 32 && h.last.includes('Thank you.') && h.end && h.rows === 5, h);
+    T.check('every phrase fits, key messages are marked', h.bad === 0 && h.cue, h); await T.shot('result');
+    const p = await T.ev(`const {W,d,$}=player();$('rsClose').click();await sleep(400);id('ePresent').click();await sleep(900);const q=player();q.$('rGo').click();const now=q.W.performance.now.bind(q.W.performance);let add=0;q.W.performance.now=()=>now()+add;await sleep(100);const words=samerPace(lib()[0].doc.paras,240).words;const rest=lib()[0].doc.paras.reduce((n,p)=>n+(p.type==='title'?2.5:p.type==='key'?2:(p.text.split('//').length-1)),0);add=words/120*60000+rest*1000;for(let i=0;i<60&&q.$('result').hidden;i++)q.vp.click();const s=q.$('rsText').textContent;return [s,q.$('rsUse').hidden]`);
+    T.check('own pace is worked out', /about 1[012]\d words/.test(p[0]) && p[1] === false, p);
   },
   // writing, pasting, importing, keeping
   studio: async (T) => {
@@ -124,6 +141,8 @@ const GROUPS = {
     T.check('phone: nothing sticks out sideways', await T.ev(`return document.documentElement.scrollWidth<=innerWidth`));
     await T.ev(`id('sample1').click();await sleep(300)`); await T.shot('phone-editor'); T.check('phone editor: nothing sticks out', await T.ev(`return document.documentElement.scrollWidth<=innerWidth`));
     await T.ev(`id('ePresent').click();await sleep(900);player().$('rBrowse').click();await sleep(300)`); await T.shot('phone-player');
+    const ph = await T.ev(`const {W,d,$,vp}=player();d.querySelector('#shSet .chips[data-k=view] [data-v=phrase]').click();d.querySelector('#shSet .chips[data-k=hand] [data-v="1"]').click();await sleep(200);let bad=0;const key=k=>d.dispatchEvent(new W.KeyboardEvent('keydown',{code:k,bubbles:true,cancelable:true}));for(let i=0;i<30;i++){const r=$('phNow').getBoundingClientRect(),n=$('phNext').getBoundingClientRect();if(r.top<60||n.bottom>innerHeight-140||r.right>innerWidth)bad++;if(i===12)W.__p=1;key('ArrowRight')}for(let i=0;i<14;i++)key('ArrowLeft');await sleep(300);return bad`); await T.shot('phone-phrase');
+    T.check('phone: every phrase fits', ph === 0, ph);
     await T.cmd('Emulation.clearDeviceMetricsOverride');
     const base = 'file:///' + path.join(APP, 'index.html').replace(/\\/g, '/').replace(/ /g, '%20'); await T.unlock(base);
     const fonts = `await document.fonts.load('500 20px Inter');return [...document.fonts].filter(f=>f.status==='loaded').length`;

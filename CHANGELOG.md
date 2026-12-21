@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1 · 21 December 2026
+- New view: one phrase at a time, beside the scrolling text. Long sentences are broken where a speaker would breathe, never inside a name or a figure
+- Phrases run by themselves or are advanced by tap, arrow key or clicker
+- Result after each speech: time against the slot, time per section and, when advancing by hand, the own speaking pace
+- Moving the mouse brings the controls back while a speech runs
+
 ## 1.0 · 21 December 2026
 
 **On stage**

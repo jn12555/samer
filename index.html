@@ -394,7 +394,7 @@ html.unlocked #gate{display:none}
 
       <h3>Credits</h3>
       <p>Designed and made by JN. © 2026 · All rights reserved.</p>
-      <p class="muted">Version 1.0 · December 2026</p>
+      <p class="muted">Version 1.1 · December 2026</p>
       <button class="btn" id="lockBtn" hidden>🔒 Lock Samer on this device</button>
     </section>
 
@@ -424,11 +424,13 @@ html.unlocked #gate{display:none}
       <table class="syntax">
         <tr><td>Tap text · Space</td><td>Play / pause</td></tr>
         <tr><td>↑ ↓ · − +</td><td>Speed ±10 words per minute</td></tr>
-        <tr><td>← →</td><td>Previous / next section</td></tr>
-        <tr><td>Clicker: Page Down / Page Up</td><td>Play/pause · jump back a little</td></tr>
+        <tr><td>← →</td><td>Previous / next section, or phrase in the phrase view</td></tr>
+        <tr><td>Clicker: Page Down / Page Up</td><td>Play/pause · back a little. When you advance the phrases: next · previous phrase</td></tr>
         <tr><td>M · F · Esc</td><td>Mirror · fullscreen · back</td></tr>
         <tr><td>Pinch · Aa</td><td>Text size · all settings (theme, font, reading band, countdown, time slot, <b>Measure my speaking pace</b>)</td></tr>
       </table>
+      <p><b>Two views:</b> choose <b>Scrolling text</b> or <b>One phrase at a time</b> on the start screen of a speech, or under Aa. In the phrase view each sentence is broken where a speaker would breathe, with the next phrase shown below. Phrases run at your pace, or you advance them yourself by tap, arrow key or clicker; swipe or move the mouse to see the controls. A pause mark <code>//</code> always ends a phrase, so use it to place a break by hand.</p>
+      <p><b>After the speech</b> I show your time, how it fits the slot and the time per section. If you advanced the phrases yourself, I also work out your own speaking pace.</p>
       <p>The top bar shows the current and next section, time left and, with a time slot, whether you are <span class="ok">on time</span>, <span class="over">over</span> or have time <span class="spare">spare</span>. The slot clock starts when you press play, includes pauses and stops at the end of the speech.</p>
       <p><b>Pace:</b> every paragraph gets the time its words need, so short lines pass quickly and long ones slowly. Titles and key messages are not timed as speech. To set your own speed, open <b>Aa → Measure my speaking pace</b> and read a passage aloud.</p>
 
@@ -561,7 +563,30 @@ body.ui-hidden #top{transform:translateY(-105%);opacity:0;pointer-events:none}
 }
 
 #ready{position:fixed;inset:0;z-index:35;background:var(--bg);color:var(--fg);display:grid;place-items:center;padding:24px;text-align:center;cursor:pointer}
-#ready[hidden],#pace[hidden]{display:none}
+#ready .rs:empty{display:none}
+#ready[hidden],#pace[hidden],#result[hidden],#phrase[hidden],.pbtn[hidden]{display:none}
+#phrase{position:fixed;inset:0;z-index:4;pointer-events:none;background:var(--bg);padding:84px max(var(--gutter),4.5vw) 176px;display:grid;align-items:center;font-family:var(--font)}
+#phrase.mirror{transform:scaleX(-1)}
+.pin{max-width:min(1500px,100%)}
+.pnow{font-size:var(--pf,60px);line-height:1.16;font-weight:700;letter-spacing:-.018em;text-wrap:balance;animation:phin .22s ease-out}
+[dir=rtl] .pnow{line-height:1.5;letter-spacing:0}
+@keyframes phin{from{opacity:.6}to{opacity:1}}
+.pnow.head{color:var(--head)}.pnow.title{color:var(--title);white-space:pre-line}.pnow.end{color:var(--end)}
+.pnow b{font-weight:800;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:.055em;text-underline-offset:.16em}
+.pnow .fig{background:var(--figbg);border-radius:.14em;padding:0 .1em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pnow .pz{color:var(--accent);margin-inline-start:.22em}
+.pnow.key{font-weight:600;letter-spacing:0;line-height:1.35;background:var(--keybg);border-inline-start:6px solid var(--accent);border-radius:16px;padding:.7em .9em}
+.pnow.key::before{content:"KEY MESSAGE · FOR YOU ONLY";display:block;font-size:14px;letter-spacing:.08em;font-weight:800;color:var(--accent);margin-bottom:.5em}
+.pnext{margin-top:1.1em;font-size:clamp(18px,2.3vw,32px);line-height:1.4;font-weight:500;opacity:.5;min-height:2.8em;max-width:44em}
+body.phr #viewport{opacity:0}body.phr #guide{opacity:0}
+.rv{display:grid;gap:8px;max-width:420px;margin:0 auto 22px;cursor:default}.rv .chips button{font-size:15px;min-height:46px}.rv [hidden]{display:none}
+#handRow[hidden]{display:none}
+.rbig{font-size:clamp(56px,11vw,104px);line-height:1;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;margin:2px 0 14px}
+#result{position:fixed;inset:0;z-index:68;background:var(--bg);color:var(--fg);overflow-y:auto;display:grid;place-items:center;padding:28px 20px}
+#result .pc{max-width:640px;width:100%}#result h2{margin:0;font-size:18px;color:var(--end)}#result .ph{margin:0 0 18px;font-size:16px;line-height:1.5;opacity:.85}
+.rtab{margin-bottom:24px;font-variant-numeric:tabular-nums}.rtab div{display:grid;grid-template-columns:minmax(0,1fr) 5.2rem 5.2rem;gap:12px;padding:10px 0;border-top:1px solid var(--track);font-size:15px}.rtab div:first-child{border:0;font-size:13px;opacity:.6}.rtab span+span{text-align:end}.rtab .late{color:#ff7a6e}.rtab .early{color:var(--end)}
+@media (max-width:560px){#phrase{padding:80px 20px 190px}.pbtns{flex-wrap:wrap}.pbtn{flex-basis:40%}}
+@media (max-height:480px){#phrase{padding:60px 5vw 118px}.pnext{min-height:1.4em}}
 #pace{position:fixed;inset:0;z-index:70;background:var(--bg);color:var(--fg);overflow-y:auto;display:grid;place-items:center;padding:24px 20px}
 #pace .pc{max-width:680px;width:100%}
 #pace h2{margin:0 0 6px;font-size:20px}
@@ -637,6 +662,7 @@ button:focus-visible,input:focus-visible,.sw:focus-visible{outline:3px solid var
 </svg>
 
 <div id="viewport"><div id="text"></div></div>
+<div id="phrase" aria-live="polite" hidden><div class="pin"><div class="pnow" id="phNow"></div><div class="pnext" id="phNext"></div></div></div>
 <div id="guide"><i class="r"></i><i class="l"></i></div>
 
 <div id="top">
@@ -662,8 +688,19 @@ button:focus-visible,input:focus-visible,.sw:focus-visible{outline:3px solid var
   <div class="rm" id="rMeta"></div>
   <div class="rs" id="rSlot"></div>
   <button class="btn play" id="rGo" aria-label="Start"><svg class="i"><use href="#i-play"/></svg></button>
-  <div class="rh">Tap, press Space or use your clicker to start</div>
+  <div class="rv">
+    <div class="chips" data-k="view"><button data-v="scroll">Scrolling text</button><button data-v="phrase">One phrase at a time</button></div>
+    <div class="chips" data-k="hand" id="rHand"><button data-v="">Runs by itself</button><button data-v="1">I advance it</button></div>
+  </div>
+  <div class="rh">Press play, Space or your clicker to start</div>
   <button class="rlink" id="rBrowse">Look through the text first</button>
+</div></div>
+<div id="result" role="dialog" aria-modal="true" aria-labelledby="rsTitle" hidden><div class="pc">
+  <h2 id="rsTitle">End of speech</h2>
+  <div class="rbig" id="rsTime"></div>
+  <p class="ph" id="rsText"></p>
+  <div class="rtab" id="rsTab"></div>
+  <div class="pbtns"><button class="pbtn main" id="rsUse"></button><button class="pbtn" id="rsAgain">Start again</button><button class="pbtn" id="rsClose">Close</button></div>
 </div></div>
 <div id="pace" role="dialog" aria-modal="true" aria-label="Measure my speaking pace" hidden><div class="pc">
   <h2>Measure my speaking pace</h2>
@@ -678,6 +715,8 @@ button:focus-visible,input:focus-visible,.sw:focus-visible{outline:3px solid var
 <div class="sheet" id="shSec" role="dialog" aria-label="Sections" tabindex="-1"><div class="grab"></div><h2>Sections</h2><div id="secList"></div></div>
 
 <div class="sheet" id="shSet" role="dialog" aria-label="Settings" tabindex="-1"><div class="grab"></div><h2>Settings</h2>
+  <div class="row"><label>View</label><div class="chips" data-k="view"><button data-v="scroll">Scrolling</button><button data-v="phrase">Phrases</button></div></div>
+  <div class="row" id="handRow"><label>Phrases</label><div class="chips" data-k="hand"><button data-v="">Run by themselves</button><button data-v="1">I advance them</button></div></div>
   <div class="row"><label>Text size</label><input type="range" data-k="fs" min="24" max="100" step="2"><span class="val" data-v="fs"></span></div>
   <div class="row"><label>Line spacing</label><input type="range" data-k="lh" min="1.2" max="2.4" step="0.05"><span class="val" data-v="lh"></span></div>
   <div class="row"><label>Side margins</label><input type="range" data-k="gutter" min="6" max="160" step="2"><span class="val" data-v="gutter"></span></div>
@@ -715,6 +754,62 @@ function samerPace(paras, wpm) {
       sec = Math.max(1.2, w / wpm * 60) + marks;   // each pause mark adds one second
     }
     out.secs.push(sec); out.total += sec;
+  });
+  return out;
+}
+/* Breaks a paragraph into phrases a speaker can take in at a glance. Sentences always end a phrase;
+   inside a sentence the cheapest set of breaks near nine words is chosen: punctuation first, then clause
+   words, then prepositions, never inside a name or a figure. A pause mark always ends a phrase.
+   Returns [{words: [{w, em}], pause}]. */
+function samerPhrases(par, rtl) {
+  var GOAL = rtl ? 7 : 8.5, MAX = rtl ? 11 : 13, out = [];
+  var clause = rtl ? /^(و|ف)?(التي|الذي|الذين|حيث|بل|لكن|لكي|كما|بما|مما|عندما|لا|أن|إن)$/ : /^(and|but|or|which|that|who|whose|when|where|while|because|so|if|as|than|yet)$/i;
+  var prep = rtl ? /^(و|ف)?(في|من|إلى|على|عن|مع|بين|عبر|منذ|نحو|خلال)$/ : /^(in|on|at|from|for|with|through|by|to|of|over|between|into|across|since|after|before|under|towards|among|not)$/i;
+  var glue = /^(the|a|an|of|to|in|on|at|for|from|with|by|and|or|our|their|its|his|her|this|these|those|Mr\.?|Ms\.?|Mrs\.?|Dr\.?|H\.E\.|Your|more|than|as|not|only|least|first|second|last|[\d.,]+|per)$/i;
+  // tokens: words with an emphasis flag; pause marks attach to the word before them
+  var toks = [], em = false;
+  String(par).replace(/\[pause\]/gi, ' // ').replace(/\*\*/g, ' \u0001 ').split(/\s+/).forEach(function (w) {
+    if (!w) return;
+    if (w === '\u0001') { em = !em; return; }
+    if (w === '//') { if (toks.length) toks[toks.length - 1].pause = true; return; }
+    if (/^[.,;:!?،؛؟)”"]+$/.test(w) && toks.length) { toks[toks.length - 1].w += w; return; }   // punctuation right after **emphasis**
+    toks.push({ w: w, em: em });
+  });
+  var sens = [[]];
+  toks.forEach(function (k, i) {
+    sens[sens.length - 1].push(k);
+    var abbr = /^(Mr|Ms|Mrs|Dr|H\.E|St|No|vs|e\.g|i\.e)\.$/i.test(k.w);
+    if (i < toks.length - 1 && ((/[.!?؟]["”)]*$/.test(k.w) && !abbr) || k.pause)) sens.push([]);
+  });
+  sens.forEach(function (s) {
+    var n = s.length, w = s.map(function (k) { return k.w; }); if (!n) return;
+    function cost(j) {
+      var a = w[j - 1], b = w[j], nx = w[j + 1] || '';
+      if (s[j - 1].em && s[j].em) return 22;
+      if (/[;:—–]$/.test(a)) return 0;
+      if (!rtl && /^[A-Z].*,$/.test(a) && /^[A-Z]/.test(b) && /^and$/.test(nx)) return 30;
+      if (/[,،]$/.test(a)) return 1.2;
+      if (glue.test(a)) return 60;
+      if (/^[\d$€£]/.test(b) && !/^(of|in|than)$/i.test(a)) return 9;
+      if (!rtl && /^[A-Z]/.test(a) && /^[A-Z]/.test(b) && j > 1) return 60;
+      if (!rtl && /^[A-Z]/.test(a) && /^(of|for|by|in|and)$/.test(b) && /^[A-Z]/.test(nx)) return 14;
+      if (/^(and|or)$/.test(b) && /,$/.test(nx)) return 12;
+      if (!rtl && /^more$/i.test(b)) return 5;
+      if (clause.test(b) || (rtl && /^و.{3,}/.test(b))) return 2.6;
+      if (prep.test(b)) return /^of$/i.test(b) ? 9 : 4.6;
+      return 13;
+    }
+    function len(k) { return k > MAX ? 40 + (k - MAX) * 12 : k < 3 ? 9 - k * 2 : (k - GOAL) * (k - GOAL) * 0.17; }
+    var best = [0], from = [0], i, j;
+    for (i = 1; i <= n; i++) {
+      best[i] = 1e9;
+      for (j = Math.max(0, i - 16); j < i; j++) {
+        var c = best[j] + (j ? cost(j) : 0) + (j === 0 && i === n && n <= MAX - 1 ? 0 : len(i - j));
+        if (c < best[i]) { best[i] = c; from[i] = j; }
+      }
+    }
+    var cuts = []; for (i = n; i > 0; i = from[i]) cuts.unshift(s.slice(from[i], i));
+    cuts.forEach(function (c) { out.push({ words: c, pause: !!c[c.length - 1].pause }); });
   });
   return out;
 }
@@ -779,7 +874,7 @@ function playerMain(DATA) {
 
   /* ---------- settings ---------- */
   var SKEY = DATA.demo ? 'tp_settings_demo' : 'tp_settings_v2';   // the landing-page demo never touches real settings
-  var D = { fs: DATA.demo ? 26 : 40, lh: rtl ? 1.8 : 1.55, gutter: 20, guide: DATA.demo ? 38 : 34, theme: 'dark', font: 'sans', mirror: false, focus: true, guideOn: true, countdown: true, wpm: rtl ? 110 : 130 };
+  var D = { fs: DATA.demo ? 26 : 40, lh: rtl ? 1.8 : 1.55, gutter: 20, guide: DATA.demo ? 38 : 34, theme: 'dark', font: 'sans', view: 'scroll', hand: '', mirror: false, focus: true, guideOn: true, countdown: true, wpm: rtl ? 110 : 130 };
   var S = {};
   try { S = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) { S = {}; }
   Object.keys(D).forEach(function (k) { if (!(k in S)) S[k] = D[k]; });
@@ -791,6 +886,8 @@ function playerMain(DATA) {
   var KT = [0, 1], KY = [0, 1], KM = [1, 1];        // timeline: seconds -> scroll position, with a smooth slope at each paragraph
   if (['dark', 'amber', 'light'].indexOf(S.theme) < 0) S.theme = 'dark';
   if (['sans', 'serif'].indexOf(S.font) < 0) S.font = 'sans';
+  if (S.view !== 'phrase') S.view = 'scroll';
+  if (S.hand !== '1') S.hand = '';
   function persist() { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
@@ -825,6 +922,54 @@ function playerMain(DATA) {
     KM = [d[0]];
     for (i = 1; i < n - 1; i++) KM.push(d[i - 1] > 0 && d[i] > 0 ? 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]) : 0);
     KM.push(d[n - 2]);
+    placePhrases(pace);
+  }
+  /* ---------- phrases: the same timeline, cut into what fits one breath ---------- */
+  var PH = [], phShown = -1;
+  DATA.paras.forEach(function (d, i) {
+    var l = d.type === 'title' || d.type === 'key' ? [{ words: null, pause: false }] : samerPhrases(String(d.text).replace(/\n/g, ' '), rtl);
+    l.forEach(function (x) { PH.push({ i: i, type: d.type, words: x.words, pause: x.pause, n: x.words ? x.words.length : 1, t: 0 }); });
+  });
+  function placePhrases() {
+    var k = 0;
+    paras.forEach(function (p, i) {
+      var from = k, w = 0, s = 0, at = KT[i]; while (k < PH.length && PH[k].i === i) { w += PH[k].n; s += PH[k].pause ? 1 : 0; k++; }
+      var talk = KT[i + 1] - KT[i] - s;
+      for (var j = from; j < k; j++) { PH[j].t = at; at += talk * PH[j].n / w + (PH[j].pause ? 1 : 0); }
+    });
+  }
+  function phAt(s) { var k = 0; while (k < PH.length - 1 && PH[k + 1].t <= s + 0.0005) k++; return k; }
+  function byHand() { return S.view === 'phrase' && S.hand === '1'; }
+  function phText(x) { return x.words ? x.words.map(function (k) { return k.w; }).join(' ') : String(DATA.paras[x.i].text).replace(/\*\*/g, ''); }
+  function drawPhrase(force) {
+    if (S.view !== 'phrase') return;
+    var k = phAt(clock); if (k === phShown && !force) return; phShown = k;
+    var x = PH[k], old = $('phNow'), el = document.createElement('div');   // a new node restarts the short fade
+    el.id = 'phNow'; el.className = 'pnow' + (x.type && x.type !== 'p' ? ' ' + x.type : '');
+    if (!x.words) el.textContent = phText(x);
+    else {
+      for (var i = 0; i < x.words.length;) {
+        var j = i, em = x.words[i].em, part = [];
+        while (j < x.words.length && x.words[j].em === em) part.push(x.words[j++].w);
+        if (i) el.appendChild(document.createTextNode(' '));
+        var into = el; if (em) { into = document.createElement('b'); el.appendChild(into); }
+        addText(into, part.join(' '), true); i = j;
+      }
+      if (x.pause) { var z = document.createElement('span'); z.className = 'pz'; z.textContent = '\u2060‖'; z.title = 'Pause'; el.appendChild(z); }
+    }
+    old.parentNode.replaceChild(el, old);
+    var nx = PH[k + 1]; $('phNext').textContent = nx ? (nx.type === 'key' ? '' : phText(nx)) : '';
+    // as large as the screen allows; the text-size setting scales it
+    var box = $('phrase'), cs = getComputedStyle(box), room = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - $('phNext').offsetHeight - 24;
+    var len = phText(x).length, f = Math.min(innerWidth * 0.082, innerHeight * 0.17, 150) * S.fs / D.fs * (len < 26 ? 1 : len < 50 ? 0.88 : 0.76) * (x.type === 'key' ? 0.62 : x.type === 'title' ? 0.8 : 1);
+    f = Math.max(f, Math.min(38, innerWidth * 0.1) * S.fs / D.fs);
+    for (i = 0; i < 16; i++) { box.style.setProperty('--pf', f.toFixed(1) + 'px'); if (el.offsetHeight <= room && el.scrollWidth <= el.clientWidth + 1) break; f *= 0.92; }
+  }
+  function jumpTo(s) { clock = clamp(s, 0, duration()); vp.scrollTop = yAt(clock); pos = autoY = vp.scrollTop; update(); }
+  function stepPhrase(d) {
+    var k = phAt(clock) + d;
+    if (k >= PH.length) { if (running) finish(); return; }
+    jumpTo(PH[Math.max(0, k)].t + 0.001);
   }
   function duration() { return KT[KT.length - 1]; }
   function yAt(s) {
@@ -852,21 +997,24 @@ function playerMain(DATA) {
     root.setAttribute('data-theme', S.theme);
     root.setAttribute('data-font', S.font);
     text.classList.toggle('mirror', !!S.mirror);
+    var ph = S.view === 'phrase'; body.classList.toggle('phr', ph);
+    $('phrase').hidden = !ph; $('phrase').dir = rtl ? 'rtl' : 'ltr'; $('phrase').classList.toggle('mirror', !!S.mirror);
+    $('rHand').hidden = $('handRow').hidden = !ph;
     body.classList.toggle('noguide', !S.guideOn);
     var mt = document.querySelector('meta[name=theme-color]');
     if (mt) mt.setAttribute('content', S.theme === 'light' ? '#f6f1e4' : '#000000');
     if (!S.focus) paras.forEach(function (p) { p.style.opacity = ''; });
-    layout(); syncControls(); schedule();
+    layout(); syncControls(); drawPhrase(true); schedule();
   }
   document.querySelectorAll('#shSet .row, #shSet .tg').forEach(function (r) {   // name every control after its visible label
     var name = r.querySelector('label, span').textContent, c = r.querySelector('input, .chips, .sw');
-    if (c) { c.setAttribute('aria-label', name); if (c.className === 'chips') c.setAttribute('role', 'group'); }
+    if (c) { c.setAttribute('aria-label', name === 'Phrases' ? 'How phrases advance' : name); if (c.className === 'chips') c.setAttribute('role', 'group'); }
   });
   function fmtVal(k) { return k === 'lh' ? (+S.lh).toFixed(2) : k === 'guide' ? S.guide + '%' : S[k]; }
   function syncControls() {
     document.querySelectorAll('#shSet input[type=range][data-k]').forEach(function (r) { r.value = S[r.dataset.k]; });
     document.querySelectorAll('#shSet .val[data-v]').forEach(function (v) { v.textContent = fmtVal(v.dataset.v); });
-    document.querySelectorAll('#shSet .chips').forEach(function (c) {
+    document.querySelectorAll('.chips').forEach(function (c) {
       Array.prototype.forEach.call(c.children, function (b) { var on = b.dataset.v === S[c.dataset.k]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     });
     document.querySelectorAll('#shSet .sw').forEach(function (s) { s.setAttribute('aria-checked', S[s.dataset.k] ? 'true' : 'false'); });
@@ -910,7 +1058,9 @@ function playerMain(DATA) {
       Array.prototype.forEach.call($('secList').children, function (b, k) { b.classList.toggle('cur', k === cur); });
     }
     var m = endPos(), p = clamp(vp.scrollTop / m, 0, 1);
-    var rem = duration() - tAt(vp.scrollTop);
+    if (Math.abs(vp.scrollTop - autoY) > 3) { clock = tAt(vp.scrollTop); autoY = vp.scrollTop; }   // scrolled or jumped
+    drawPhrase();
+    var rem = duration() - clock;
     $('scrub').value = Math.round(p * 1000);
     $('scrub').style.setProperty('--p', (p * 100).toFixed(1) + '%');
     Array.prototype.forEach.call($('ticks').children, function (i) { i.classList.toggle('done', +i.dataset.f <= p + 0.001); });
@@ -947,18 +1097,20 @@ function playerMain(DATA) {
     if (go) start();
     if (tipPending && !go) { tipPending = false; toast('Tap the text to play · drag to scroll · pinch to resize', 2600); }
   }
-  $('ready').addEventListener('click', function (e) { hideReady(!e.target.closest('#rBrowse')); });
+  $('ready').addEventListener('click', function (e) { if (e.target.closest('.rv')) return; hideReady(!e.target.closest('#rBrowse')); });
 
   /* ---------- playback ---------- */
   function setPlayIcon(on) {
     $('bPlay').innerHTML = '<svg class="i"><use href="#i-' + (on ? 'pause' : 'play') + '"/></svg>';
     $('bPlay').setAttribute('aria-label', on ? 'Pause' : 'Play');
   }
+  var secUsed = [], fromTop = false;   // real seconds spent per section in this run
   function frame(t) {
     if (!running) return;
     if (!last) last = t;
-    var dt = Math.min((t - last) / 1000, 0.1); last = t;
-    if (!held && performance.now() > holdUntil) {
+    var real = (t - last) / 1000, dt = Math.min(real, 0.1); last = t;
+    secUsed[Math.max(0, curSec)] = (secUsed[Math.max(0, curSec)] || 0) + Math.min(real, 2);
+    if (!byHand() && !held && performance.now() > holdUntil) {
       if (Math.abs(vp.scrollTop - autoY) > 3) clock = tAt(vp.scrollTop);   // the speaker scrolled or jumped
       clock += dt;
       pos = autoY = yAt(clock); vp.scrollTop = pos;
@@ -969,11 +1121,13 @@ function playerMain(DATA) {
   }
   async function lockScreen() { try { if ('wakeLock' in navigator && !wake) wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
   function unlockScreen() { try { if (wake) { wake.release(); wake = null; } } catch (e) {} }
+  var handTip = false;
   function reallyStart() {
-    if (vp.scrollTop < 20 || !t0) t0 = performance.now();   // starting from the top restarts the slot clock
+    if (vp.scrollTop < 20 || !t0) { fromTop = vp.scrollTop < 20; t0 = performance.now(); secUsed = []; if (fromTop) { clock = 0; } }   // starting from the top restarts the slot clock
     doneAt = 0;
-    running = true; last = 0; pos = autoY = vp.scrollTop; clock = tAt(pos);
+    running = true; last = 0; if (Math.abs(vp.scrollTop - autoY) > 3 || S.view !== 'phrase') clock = tAt(vp.scrollTop); pos = autoY = vp.scrollTop;
     setPlayIcon(true); lockScreen(); showUI(); buzz(15);
+    if (byHand() && !handTip) { handTip = true; toast('Tap or press Page Down for the next phrase', 2400); }
     requestAnimationFrame(frame);
   }
   function runCountdown() {
@@ -994,8 +1148,29 @@ function playerMain(DATA) {
   function finish() {
     doneAt = performance.now(); stop(); update(); buzz([30, 60, 30]);
     var used = (doneAt - t0) / 1000, d = used - slot;
-    toast('End of speech ✓  ' + fmt(used) + (slot > 0 ? (d > 10 ? ' · ' + fmt(d) + ' over' : d < -10 ? ' · ' + fmt(-d) + ' to spare' : ' · on time') : ''), 6000);
+    var verdict = slot > 0 ? (d > 10 ? fmt(d) + ' over your slot of ' + fmt(slot) : d < -10 ? fmt(-d) + ' to spare in your slot of ' + fmt(slot) : 'On time for your slot of ' + fmt(slot)) : '';
+    if (DATA.demo) { toast('End of speech ✓  ' + fmt(used), 4000); return; }
+    var pc = samerPace(DATA.paras, S.wpm), extra = pc.total - DATA.paras.reduce(function (n, p, i) { return n + (p.type === 'title' || p.type === 'key' ? 0 : pc.secs[i]); }, 0);
+    DATA.paras.forEach(function (p) { extra += p.type === 'title' || p.type === 'key' ? 0 : (String(p.text).match(/\[pause\]|(^|\s)\/\/(?=\s|$)/gi) || []).length; });
+    var own = Math.round(pc.words / (Math.max(1, used - extra) / 60) / 5) * 5, mine = byHand() && fromTop && pc.words >= 40 && own >= 60 && own <= 250;
+    $('rsTime').textContent = fmt(used);
+    $('rsText').textContent = [verdict, 'Estimated ' + fmt(duration()) + ' at ' + S.wpm + ' words per minute', mine ? 'You spoke at about ' + own + ' words per minute' : ''].filter(Boolean).join('. ') + '.';
+    var tab = $('rsTab'); tab.innerHTML = '<div><span>Section</span><span>Estimate</span><span>You</span></div>';
+    secIdx.forEach(function (pi, k) {
+      var est = KT[k + 1 < secIdx.length ? secIdx[k + 1] : KT.length - 1] - KT[pi], got = secUsed[k] || 0, row = document.createElement('div');
+      [paras[pi].getAttribute('data-sec'), fmt(est), fmt(got)].forEach(function (x) { var s = document.createElement('span'); s.textContent = x; row.appendChild(s); });
+      if (got - est > 8) row.lastChild.className = 'late'; else if (got > 0 && est - got > 8) row.lastChild.className = 'early';
+      tab.appendChild(row);
+    });
+    $('rsUse').hidden = !mine || own === S.wpm; $('rsUse').textContent = 'Use ' + own + ' wpm';
+    $('rsUse').onclick = function () { closeResult(true); setSpeed(own); };
+    $('result').hidden = false; $(mine && own !== S.wpm ? 'rsUse' : 'rsAgain').focus();
+
   }
+  function closeResult(top) { $('result').hidden = true; if (top) { t0 = 0; jumpTo(0); } }
+  $('rsAgain').addEventListener('click', function () { closeResult(true); start(); });
+  $('rsClose').addEventListener('click', function () { closeResult(true); if (DATA.embedded) $('bBack').click(); });
+  function tap() { if (byHand() && running) stepPhrase(1); else toggle(); }   // advancing by hand: a tap is the next phrase
   function toggle() { if (counting) cancelCountdown(false); else if (running) stop(); else start(); }
   function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
   $('count').addEventListener('click', function () { cancelCountdown(false); });
@@ -1011,8 +1186,8 @@ function playerMain(DATA) {
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('on'); }, ms || 1300);
   }
   function setSpeed(v) {
-    S.wpm = clamp(Math.round(v / 5) * 5, 60, 250); persist(); buildTimeline(); clock = tAt(vp.scrollTop); update();
-    toast(S.wpm + ' wpm · ' + fmt(duration() - tAt(vp.scrollTop)) + ' left');
+    S.wpm = clamp(Math.round(v / 5) * 5, 60, 250); persist(); var here = tAt(vp.scrollTop) / duration(); if (S.view === 'phrase') here = clock / duration(); buildTimeline(); clock = here * duration(); vp.scrollTop = yAt(clock); pos = autoY = vp.scrollTop; update();
+    toast(S.wpm + ' wpm · ' + fmt(duration() - clock) + ' left');
     showUI();
   }
 
@@ -1026,6 +1201,7 @@ function playerMain(DATA) {
     setTimeout(function () { pos = vp.scrollTop; schedule(); }, 950);
   }
   function rewind() {
+    if (S.view === 'phrase') { stepPhrase(-1); showUI(); return; }
     holdUntil = performance.now() + 700;
     vp.scrollTo({ top: Math.max(0, vp.scrollTop - vp.clientHeight * 0.3), behavior: 'smooth' });
     setTimeout(function () { pos = vp.scrollTop; }, 750);
@@ -1064,7 +1240,7 @@ function playerMain(DATA) {
       var k = r.dataset.k; keepRatio(function () { S[k] = +r.value; apply(); }); persist();
     });
   });
-  document.querySelectorAll('#shSet .chips').forEach(function (c) {
+  document.querySelectorAll('.chips').forEach(function (c) {
     c.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       keepRatio(function () { S[c.dataset.k] = b.dataset.v; apply(); }); persist();
@@ -1142,7 +1318,8 @@ function playerMain(DATA) {
   var tStart = null, pinch = null, resumeTimer;
   function dist(t) { var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy); }
   vp.addEventListener('touchstart', function (e) {
-    showUI(); clearTimeout(resumeTimer); held = true;
+    if (!(byHand() && running)) showUI();   // by hand, taps stay quiet; a swipe brings the controls
+    clearTimeout(resumeTimer); held = true;
     if (e.touches.length === 2) { pinch = { d: dist(e.touches), fs: S.fs }; tStart = null; return; }
     var t = e.touches[0]; tStart = { x: t.clientX, y: t.clientY, time: Date.now(), moved: false };
   }, { passive: true });
@@ -1155,13 +1332,13 @@ function playerMain(DATA) {
     }
     if (tStart) {
       var t = e.touches[0];
-      if (Math.abs(t.clientY - tStart.y) > 8 || Math.abs(t.clientX - tStart.x) > 8) tStart.moved = true;
+      if (Math.abs(t.clientY - tStart.y) > 8 || Math.abs(t.clientX - tStart.x) > 8) { if (!tStart.moved) showUI(); tStart.moved = true; }
     }
   }, { passive: false });
   function endTouch(e) {
     if (pinch) { if (e.touches.length < 2) { pinch = null; persist(); } if (e.touches.length === 0) release(); return; }
     if (tStart && !tStart.moved && e.type === 'touchend' && Date.now() - tStart.time < 400) {
-      e.preventDefault(); tStart = null; held = false; toggle(); return;
+      e.preventDefault(); tStart = null; held = false; tap(); return;
     }
     tStart = null;
     if (e.touches.length === 0) release();
@@ -1169,7 +1346,8 @@ function playerMain(DATA) {
   function release() { resumeTimer = setTimeout(function () { held = false; pos = vp.scrollTop; }, 450); }
   vp.addEventListener('touchend', endTouch, { passive: false });
   vp.addEventListener('touchcancel', endTouch, { passive: false });
-  vp.addEventListener('click', function () { toggle(); });
+  vp.addEventListener('click', tap);
+  var mx = 0, my = 0; vp.addEventListener('mousemove', function (e) { if (Math.abs(e.screenX - mx) + Math.abs(e.screenY - my) > 14) { mx = e.screenX; my = e.screenY; showUI(); } });
   vp.addEventListener('scroll', function () { if (!running || held) pos = vp.scrollTop; schedule(); }, { passive: true });
 
   /* ---------- keyboard ---------- */
@@ -1180,14 +1358,18 @@ function playerMain(DATA) {
     var c = e.code, prev = rtl ? 'ArrowRight' : 'ArrowLeft', next = rtl ? 'ArrowLeft' : 'ArrowRight';
     // presentation clickers send PageDown / PageUp (some also "." or B for blank screen, F5 to start)
     var startKey = c === 'Space' || c === 'PageDown' || c === 'Period' || c === 'KeyB' || c === 'F5' || c === 'Enter' || c === 'NumpadEnter';
+    if (!$('result').hidden) { if (c === 'Escape') $('rsClose').click(); else if (c === 'PageDown' || c === 'PageUp') e.preventDefault(); return; }
     if (readyOn) {
+      if (e.target.closest && e.target.closest('.rv') && (c === 'Space' || c === 'Enter')) return;
       if (startKey || c === 'PageUp') { e.preventDefault(); hideReady(true); }
       else if (c === 'Escape' && DATA.embedded) $('bBack').click();
       return;
     }
     if (c === 'F5') { e.preventDefault(); if (!running && !counting) toggle(); }
-    else if (c === 'PageDown' || c === 'Period' || c === 'KeyB') { e.preventDefault(); toggle(); }
-    else if (c === 'PageUp') { e.preventDefault(); rewind(); }
+    else if (S.view === 'phrase' && (c === next || c === prev)) { e.preventDefault(); stepPhrase(c === next ? 1 : -1); }
+    else if (c === 'PageDown') { e.preventDefault(); tap(); }
+    else if (c === 'Period' || c === 'KeyB') { e.preventDefault(); toggle(); }
+    else if (c === 'PageUp') { e.preventDefault(); if (S.view === 'phrase') stepPhrase(-1); else rewind(); }
     else if (c === 'Space') { e.preventDefault(); toggle(); }
     else if (c === 'ArrowUp') { e.preventDefault(); setSpeed(S.wpm + 10); }
     else if (c === 'ArrowDown') { e.preventDefault(); setSpeed(S.wpm - 10); }
@@ -2019,7 +2201,7 @@ function playerMain(DATA) {
       '<meta name="theme-color" content="#000000">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n' +
       '<title>' + esc(data.title) + '</title>\n<link rel="icon" type="image/svg+xml" href="' + LOGO_URI + '">\n' +
       '<style>' + (fontStyles != null ? fontStyles : fontCSS(FONTS[ar ? 'ar' : 'latin'])) + $('tpl-css').textContent + '</style>\n</head>\n<body>' + $('tpl-body').textContent +
-      '<script>\n' + samerPace.toString() + '\n' + samerFit.toString() + '\n(' + playerMain.toString() + ')(' + json + ');\n<\/script>\n</body>\n</html>\n';
+      '<script>\n' + samerPace.toString() + '\n' + samerPhrases.toString() + '\n' + samerFit.toString() + '\n(' + playerMain.toString() + ')(' + json + ');\n<\/script>\n</body>\n</html>\n';
   }
   function slug(s) { return String(s || 'speech').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_').slice(0, 60) || 'speech'; }
   async function exportHTML() {
