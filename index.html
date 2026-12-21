@@ -148,7 +148,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 #tCard h2{margin:0 0 6px;font-size:23px;line-height:1.15;letter-spacing:-.02em;font-weight:800}#tCard p{margin:0;font-size:16px;line-height:1.5}
 #tDots{display:flex;gap:5px;margin-bottom:14px}#tDots i{width:7px;height:7px;border-radius:4px;background:rgba(0,0,0,.25);transition:width .3s}#tDots .on{width:22px;background:#16130a}
 .tb{display:flex;align-items:center;gap:8px;margin-top:18px}.tb .linkbtn{margin-inline-end:auto;color:#16130a;font-weight:500;font-size:14.5px;min-height:44px}.tb .btn{min-height:44px;border-radius:12px;padding:8px 18px;background:transparent;border-color:rgba(0,0,0,.4);color:#16130a}.tb .btn.primary{background:#16130a;color:#ffd54a;border-color:#16130a}#tour :focus-visible{outline-color:#16130a}
-@media(max-width:560px){#tourNav{display:none}.brand{flex-wrap:nowrap!important}.brand .topnav{width:auto!important;flex-basis:auto!important;margin:0!important;margin-inline-start:auto!important;padding:0!important;flex-wrap:nowrap}}
+@media(max-width:560px){#tourNav{display:none}.brand{flex-wrap:nowrap!important}.brand .topnav{width:auto!important;flex-basis:auto!important;margin:0!important;margin-inline-start:auto!important;padding:0!important;flex-wrap:nowrap;gap:12px;white-space:nowrap}.topnav #installBtn{padding-inline:10px}}
+@media(max-width:400px){.topnav .ap{display:none}}
 #tourNav.new{color:var(--fg)}#tourNav.new::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g3);margin-inline-end:7px;vertical-align:1px}
 .offpill{font-size:12px;font-weight:700;color:var(--danger);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
 @media (max-width:560px){ .brand{flex-wrap:wrap} .topnav{margin-left:56px;width:100%;margin-top:-4px} }
@@ -295,8 +296,9 @@ html.unlocked #gate{display:none}
     <h1 class="grad">Samer</h1>
     <nav class="topnav" aria-label="Information">
       <span class="offpill" id="offPill" hidden title="No internet connection. Editing, presenting and exporting still work.">● Offline</span>
-      <button class="linkbtn" id="installBtn" hidden>Install app</button>
+      <button class="linkbtn" id="installBtn" hidden>Install<span class="ap"> app</span></button>
       <button class="linkbtn" id="tourNav">Take the tour</button>
+      <button class="linkbtn" data-side="about">About me</button>
       <button class="linkbtn" data-side="readme">Help</button>
     </nav>
   </div>
@@ -400,7 +402,7 @@ html.unlocked #gate{display:none}
   <aside class="sidePanel" role="dialog" aria-modal="true" aria-label="About Samer and instructions">
     <div class="sideHead">
       <div class="vtoggle sidetabs" role="tablist">
-        <button role="tab" id="tabAbout" data-tab="about" aria-pressed="true">About Samer</button>
+        <button role="tab" id="tabAbout" data-tab="about" aria-pressed="true">About me</button>
         <button role="tab" id="tabReadme" data-tab="readme" aria-pressed="false">Help</button>
       </div>
       <button class="icon" data-close aria-label="Close">×</button>
@@ -425,7 +427,7 @@ html.unlocked #gate{display:none}
 
       <h3>Credits</h3>
       <p>Designed and made by JN. © 2026 · All rights reserved.</p>
-      <p class="muted">Version 2.1 · December 2026</p>
+      <p class="muted">Version 2.1.1 · December 2026</p>
       <button class="btn" id="lockBtn" hidden>🔒 Lock Samer on this device</button>
     </section>
 
@@ -493,7 +495,7 @@ html.unlocked #gate{display:none}
       <ul>
         <li><b>Storage:</b> speeches live in this browser only. They are not synced between devices, private windows forget them, and clearing browser data deletes them. Safari may also clear them after about seven days without a visit, unless Samer is on the Home Screen. On the start page, <b>⋯ → Back up all speeches</b> saves everything to one file, and <b>Restore a backup</b> brings it back on any device.</li>
         <li><b>Internet:</b> see “Working offline” above. The very first visit always needs a connection.</li>
-        <li><b>Password:</b> I ask for it once per device (untick “Remember this device” on shared computers; Help → About Samer → Lock removes it). It is a simple lock that keeps casual visitors out, not strong security: the app's code is public on GitHub. Your speeches are never online either way.</li>
+        <li><b>Password:</b> I ask for it once per device (untick “Remember this device” on shared computers; About me → Lock removes it). It is a simple lock that keeps casual visitors out, not strong security: the app's code is public on GitHub. Your speeches are never online either way.</li>
         <li><b>iPhone / iPad:</b> exported .html files opened from Mail or Files only show a static preview. Use <b>Send to phone</b> instead. Safari has no fullscreen: use Share → Add to Home Screen.</li>
         <li><b>Screen sleep:</b> I keep the screen awake on recent browsers (iOS 16.4+, current Chrome/Edge). On older devices set Auto-Lock to “Never”.</li>
         <li><b>Automatic layout is a best guess.</b> Always check sections, salutations and key messages before going on stage. Key messages are picked from your sentences, not written by AI.</li>
@@ -607,7 +609,7 @@ body.ui-hidden #top{transform:translateY(-105%);opacity:0;pointer-events:none}
 .pnow.key{font-weight:600;letter-spacing:0;line-height:1.35;background:var(--keybg);border-inline-start:6px solid var(--accent);border-radius:16px;padding:.7em .9em}
 .pnow.key::before{content:"KEY MESSAGE · FOR YOU ONLY";display:block;font-size:14px;letter-spacing:.08em;font-weight:800;color:var(--accent);margin-bottom:.5em}
 .pnext{margin-top:1.1em;font-size:clamp(18px,2.3vw,32px);line-height:1.4;font-weight:500;opacity:.5;min-height:2.8em;max-width:44em}
-.stp{display:none;gap:6px}.stp .btn{font-size:28px;font-weight:500;padding-bottom:4px}body.step .stp{display:flex}body.step .spd{display:none}.spd small{font-size:inherit}@media(max-width:560px){.spd small{display:none}.spd span{min-width:34px!important}}body.phr #toast{top:auto;bottom:190px}body.phr #bRew{display:none}#top #tTime{display:none}
+.stp{display:none;gap:6px}.stp .btn{font-size:28px;font-weight:500;padding-bottom:4px}body.step .stp{display:flex}body.step .spd{display:none}.spd small{font-size:inherit}@media(max-width:560px){.spd small{display:none}.spd span{min-width:34px!important}}@media(max-width:380px){.controls .btn:not(.play){width:38px!important;height:42px!important}.controls .btn.play{width:54px!important;height:54px!important}.tl{min-width:56px!important}}body.phr #toast{top:auto;bottom:190px}body.phr #bRew{display:none}#top #tTime{display:none}
 body.phr #viewport{opacity:0}body.phr #guide{opacity:0}
 .rv{display:grid;gap:10px}.rv .chips button{font-size:15px;min-height:46px}.rv [hidden]{display:none}
 .chips [hidden]{display:none}

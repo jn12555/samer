@@ -60,6 +60,8 @@ async function session(name, port, run) {
 
 async function tourWalk(T, name) {
   await T.unlock(); await sleep(300); await T.shot(name + '-home');
+  const ab = await T.ev(`const b=document.querySelector('.topnav [data-side=about]');id('installBtn').hidden=false;const fit=[...document.querySelectorAll('.topnav button')].filter(x=>x.offsetWidth).every(x=>x.getBoundingClientRect().right<=document.documentElement.clientWidth)&&document.documentElement.scrollWidth<=document.documentElement.clientWidth;b.click();await sleep(400);const open=!id('side').hidden&&/Hello, I'm Samer/.test(id('side').innerText);document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await sleep(400);return [b.offsetWidth>0,fit,open,id('side').hidden]`);
+  T.check('About me opens from the start page and the header fits', ab.every(Boolean), ab);
   const before = await T.ev(`const k={};for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(!/samer_toured|offline_ready/.test(n))k[n]=localStorage.getItem(n)}id('tour1').click();return JSON.stringify(Object.entries(k).sort())`);
   const seen = [];
   for (let i = 0; i < 8; i++) {
@@ -87,7 +89,7 @@ async function tourWalk(T, name) {
 const GROUPS = {
   // the guided tour: every stop on screen, card never over what it explains, nothing saved
   tour: async (T) => { await tourWalk(T, 'tour'); },
-  tourPhone: async (T) => { await T.cmd('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }); await tourWalk(T, 'tourp'); },
+  tourPhone: async (T) => { await T.cmd('Emulation.setDeviceMetricsOverride', { width: 360, height: 780, deviceScaleFactor: 2, mobile: true }); await tourWalk(T, 'tourp'); },
   // the scroll itself: does every paragraph arrive when it is due?
   play: async (T) => {
     await T.unlock();

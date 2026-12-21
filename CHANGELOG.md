@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.1.1 · 21 December 2026
+- “About me” is back at the top of the start page
+
 ## 2.1 · 21 December 2026
 - Guided tour: eight short steps in the real app with a sample speech; nothing it shows is saved
 - Start page: one New speech button, backup in a small menu, fewer choices for first-time visitors
