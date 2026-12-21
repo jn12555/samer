@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.0.1 · 21 December 2026
+- Choosing “Follows my voice” asks for the microphone at once and shows a live level and “I can hear you” before the start; a refusal is explained and can be repeated instead of silently running without the voice
+
 ## 2.0 · 21 December 2026
 - The text can follow the voice: it moves while the speaker talks and waits in silence. The level is measured on the device; nothing is recorded or sent
 - Time light around the screen edge; spoken words step back; sections shown as a strip of time

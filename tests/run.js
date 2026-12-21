@@ -100,6 +100,9 @@ const GROUPS = {
   voice: async (T) => {
     await T.unlock();
     await T.ev(`id('sample1').click();const s=id('eSlot');s.value=3;s.dispatchEvent(new Event('input'));localStorage.setItem('tp_settings_v2',JSON.stringify({wpm:90,countdown:false,view:'phrase',hand:'voice'}));await sleep(600);id('ePresent').click()`); await sleep(1000); await T.shot('v2-ready');
+    const c = await T.ev(`const {W,d,$}=player();const q=d.querySelector('#rHand [data-v=""]'),v=d.querySelector('#rHand [data-v=voice]');q.click();await sleep(200);const off=$('vc').hidden;
+      const real=W.navigator.mediaDevices.getUserMedia.bind(W.navigator.mediaDevices);W.navigator.mediaDevices.getUserMedia=async()=>{throw new W.DOMException('no','NotAllowedError')};v.click();await sleep(300);const no=$('vc').textContent,again=!$('vcGo').hidden;W.navigator.mediaDevices.getUserMedia=real;$('vcGo').click();for(let i=0;i<70&&!$('vc').classList.contains('ok');i++)await sleep(100);const yes=$('vc').textContent;q.click();await sleep(100);const gone=$('vc').hidden;v.click();await sleep(700);return {off,no,again,yes,gone,still:!$('ready').hidden}`);
+    T.check('choosing the voice asks at once, explains a refusal, shows that it hears', c.off && /blocking the microphone/.test(c.no) && c.again && /I can hear you/.test(c.yes || '') && c.gone && c.still, c); await T.shot('v2-voice');
     const v = await T.ev(`const {W,d,$}=player();$('rGo').click();await sleep(500);$('scrub').value=150;$('scrub').dispatchEvent(new W.Event('input'));
       let talk=0,quiet=0,offFor=0,last=+$('scrub').value,seenOn=false,seenOff=false,dim=false;const t0=performance.now();
       while(performance.now()-t0<13000){await sleep(60);const on=$('mic').classList.contains('talk'),x=+$('scrub').value,n=x-last;last=x;if(on){seenOn=true;offFor=0;talk+=n;if(d.querySelector('.wd.rd'))dim=true}else{offFor+=60;if(seenOn)seenOff=true;if(offFor>700)quiet+=n}}
