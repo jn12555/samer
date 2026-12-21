@@ -4,7 +4,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), os = r
 const APP = path.join(__dirname, '..'), FIX = path.join(__dirname, 'fixtures');
 const EDGE = process.env.EDGE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const si = process.argv.indexOf('--shots'), SHOTS = si > 0 ? process.argv[si + 1] : null;
-const ai = process.argv.indexOf('--app'), BASE = ai > 0 ? process.argv[ai + 1] + '/' : '', V2 = BASE === 'next/';
+const ai = process.argv.indexOf('--app'), BASE = ai > 0 ? process.argv[ai + 1] + '/' : '';
 const only = process.argv.slice(2).filter((a, i, l) => !/^--/.test(a) && !/^--/.test(l[i - 1] || ''));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -96,9 +96,8 @@ const GROUPS = {
     const p = await T.ev(`const {W,d,$}=player();$('rsClose').click();await sleep(400);id('ePresent').click();await sleep(900);const q=player();q.$('rGo').click();const now=q.W.performance.now.bind(q.W.performance);let add=0;q.W.performance.now=()=>now()+add;await sleep(100);const words=samerPace(lib()[0].doc.paras,240).words;const rest=lib()[0].doc.paras.reduce((n,p)=>n+(p.type==='title'?2.5:p.type==='key'?2:(p.text.split('//').length-1)),0);add=words/120*60000+rest*1000;for(let i=0;i<60&&q.$('result').hidden;i++)q.vp.click();const s=q.$('rsText').textContent;return [s,q.$('rsUse').hidden]`);
     T.check('own pace is worked out', /about 1[012]\d words/.test(p[0]) && p[1] === false, p);
   },
-  // 2.0: the text follows the voice, time light, start page, coloured editor
+  // the text follows the voice, time light, start page, coloured editor
   voice: async (T) => {
-    if (!V2) return;
     await T.unlock();
     await T.ev(`id('sample1').click();const s=id('eSlot');s.value=3;s.dispatchEvent(new Event('input'));localStorage.setItem('tp_settings_v2',JSON.stringify({wpm:90,countdown:false,view:'phrase',hand:'voice'}));await sleep(600);id('ePresent').click()`); await sleep(1000); await T.shot('v2-ready');
     const v = await T.ev(`const {W,d,$}=player();$('rGo').click();await sleep(500);$('scrub').value=150;$('scrub').dispatchEvent(new W.Event('input'));
@@ -185,6 +184,6 @@ const GROUPS = {
 (async () => {
   const t = Date.now(), names = Object.keys(GROUPS).filter((n) => !only.length || only.includes(n));
   const go = (l) => Promise.all(l.map((n) => session(n, 8810 + Object.keys(GROUPS).indexOf(n), GROUPS[n])));
-  await go(names.filter((n) => n !== 'voice')); if (V2) await go(names.filter((n) => n === 'voice'));   // the voice test measures time, so it runs alone
+  await go(names.filter((n) => n !== 'voice')); await go(names.filter((n) => n === 'voice'));   // the voice test measures time, so it runs alone
   console.log(`\n${passed} passed, ${failed} failed, ${((Date.now() - t) / 1000).toFixed(0)} s`); process.exit(failed ? 1 : 0);
 })();

@@ -1,11 +1,10 @@
 # Changelog
 
-## 2.0 preview (`next/`) - 21 December 2026
+## 2.0 · 21 December 2026
 - The text can follow the voice: it moves while the speaker talks and waits in silence. The level is measured on the device; nothing is recorded or sent
 - Time light around the screen edge; spoken words step back; sections shown as a strip of time
 - Editor coloured as on stage, with buttons for sections, emphasis, pauses and key messages
 - Start page led by the latest speech, with the last run
-- Shares speeches, settings and password with version 1.1
 
 ## 1.1 · 21 December 2026
 - New view: one phrase at a time, beside the scrolling text. Long sentences are broken where a speaker would breathe, never inside a name or a figure
