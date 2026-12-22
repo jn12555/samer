@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.4.1 · 22 December 2026
+- Start page explains voice following in its own section, with what the microphone does and does not do
+
 ## 2.4 · 22 December 2026
 - Start page explains what Samer does: from the page to the stage, six things it does for the speaker, three steps, and the meaning of the name; it stays below the speeches once there are some
 - Logo redrawn: a bolder crescent of text lines, the line being read in white; legible at the smallest size

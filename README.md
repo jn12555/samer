@@ -18,4 +18,4 @@ Instructions and technical notes are in the app under **Help**.
 
 © 2026 · All rights reserved by JN
 
-Version 2.4. See [CHANGELOG.md](CHANGELOG.md) and [THIRD-PARTY.md](THIRD-PARTY.md). Tests: `node tests/run.js`.
+Version 2.4.1. See [CHANGELOG.md](CHANGELOG.md) and [THIRD-PARTY.md](THIRD-PARTY.md). Tests: `node tests/run.js`.

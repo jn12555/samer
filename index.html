@@ -122,7 +122,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .pg,.sg{flex:1;border-radius:20px;display:flex;align-items:center;min-height:330px}.pg p,.sg p{margin:0}
 .pg{background:#fbfaf6;color:#3a3a38;border:1px solid var(--line);padding:32px 34px;font:16px/1.75 Georgia,"Times New Roman",serif}.pg mark{background:#ffe48a;color:#18181a;padding:.1em 0}
 .sg{background:#000;color:#f5f4f0;border:1px solid #2a2b30;padding:30px 38px;font:800 clamp(28px,4vw,42px)/1.1 Inter,var(--font);letter-spacing:-.03em}.sg span{font-weight:400}.sg b,.sg i{color:#ffd54a;font-style:normal}.sg b{font-size:1.75em;line-height:1;font-weight:880;letter-spacing:-.045em}
-.what dl{margin:20px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}.what dl div{border-top:1px solid var(--line);padding:20px 0 26px}.what dt{font-size:19px;font-weight:700;letter-spacing:-.015em;margin-bottom:6px}.what dd{margin:0;font-size:15.5px;line-height:1.6;color:var(--muted)}
+.wl b{color:var(--fg)}.vp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,6vw,72px);background:#000;border:1px solid #2a2b30;border-radius:20px;padding:clamp(24px,4vw,42px) clamp(18px,4vw,42px)}
+.wv{display:flex;align-items:center;gap:clamp(2px,.6vw,6px);height:84px;margin-bottom:16px}.wv i{flex:1;max-width:9px;border-radius:5px;background:#ffd54a}.vp b{display:block;font:500 clamp(15px,2vw,22px)/1.25 Inter,var(--font);letter-spacing:-.015em;color:#a3a29d}.vp .now b{color:#f5f4f0;font-weight:750}.vp div:first-child .wv{opacity:.35}.vp div:last-child .wv i{background:#3a3b40}
+.vn{margin:20px 0 clamp(56px,8vw,88px)}.what dl{margin:20px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}.what dl div{border-top:1px solid var(--line);padding:20px 0 26px}.what dt{font-size:19px;font-weight:700;letter-spacing:-.015em;margin-bottom:6px}.what dd{margin:0;font-size:15.5px;line-height:1.6;color:var(--muted)}
 .steps{list-style:none;counter-reset:s;margin:22px 0 28px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
 .step{counter-increment:s}.step::before{content:counter(s);display:block;font:800 52px/1 Inter,var(--font);letter-spacing:-.05em;color:var(--g1);margin-bottom:10px}
 .step b{display:block;font-size:19px;letter-spacing:-.015em;margin-bottom:4px}.step span{font-size:15.5px;line-height:1.55;color:var(--muted)}
@@ -318,7 +320,7 @@ html.unlocked #gate{display:none}
     <div>
       <div class="eyebrow"><i></i>Teleprompter · English &amp; Arabic</div>
       <h2>Meet <span class="grad">Samer</span>,<br>your speaking companion.</h2>
-      <p class="lede">Samer turns your written speech into a teleprompter. It shows one phrase at a time, large enough to read at a glance, so you can look at your audience instead of your papers.</p>
+      <p class="lede">Samer turns your written speech into a teleprompter. It shows one phrase at a time, large enough to read at a glance, and can follow your voice, so you can look at your audience instead of your papers.</p>
       <div class="cta">
         <button class="btn primary big" id="pick">Upload a speech</button>
         <button class="btn big" id="blank1">Write or paste</button>
@@ -348,11 +350,15 @@ html.unlocked #gate{display:none}
       <figure><div class="pg"><p>It is a great pleasure to open this forum and <mark>to welcome more than 300 participants from 25 countries</mark>, with 40% of them representing local communities.</p></div><figcaption>Your text</figcaption></figure>
       <figure><div class="sg"><p><span>to</span> welcome<br><span>more than</span><br><b>300</b><br>participants<br><span>from</span> <i>25</i> countries</p></div><figcaption>What you see while speaking</figcaption></figure>
     </div>
+    <h2>It moves when you speak</h2>
+    <p class="wl">Choose <b>With my voice</b>, and you set the pace just by talking. Finish a phrase, pause briefly, and the next one appears. Take a longer break to look up, and the text waits for you.</p>
+    <div class="vp"><div><span class="wv" aria-hidden="true"><i style="height:30%"></i><i style="height:62%"></i><i style="height:88%"></i><i style="height:54%"></i><i style="height:96%"></i><i style="height:70%"></i><i style="height:40%"></i><i style="height:78%"></i><i style="height:52%"></i><i style="height:26%"></i></span><b>It is a great pleasure</b></div><div class="now"><span class="wv" aria-hidden="true"><i style="height:36%"></i><i style="height:74%"></i><i style="height:58%"></i><i style="height:92%"></i><i style="height:66%"></i><i style="height:100%"></i><i style="height:48%"></i><i style="height:72%"></i><i style="height:34%"></i></span><b>to open this forum</b></div><div><span class="wv" aria-hidden="true"><i style="height:28%"></i><i style="height:56%"></i><i style="height:84%"></i><i style="height:64%"></i><i style="height:94%"></i><i style="height:76%"></i><i style="height:50%"></i><i style="height:86%"></i><i style="height:60%"></i><i style="height:38%"></i></span><b>and to welcome you</b></div></div>
+    <p class="wl vn">Samer learns how fast you speak and works in any language. It only measures how loud the microphone is, on your device. Nothing is recorded or sent. If it ever misses a pause, a tap brings the next phrase.</p>
     <h2>What Samer does for you</h2>
     <dl>
       <div><dt>Prepares your text</dt><dd>Samer finds the title, the salutations, the sections and the closing line in your Word or PDF file. Facts and figures stand out, and each section gets a suggested key message that only you see.</dd></div>
       <div><dt>Tells you how long it takes</dt><dd>You see the time for the whole speech and for every section. Enter your time slot, and Samer says whether the speech fits or how many words to cut.</dd></div>
-      <div><dt>Keeps your pace</dt><dd>The text moves by itself, follows your voice, or waits for a tap or your clicker. A quiet light and the minutes left show where you stand.</dd></div>
+      <div><dt>Keeps your pace</dt><dd>Besides following your voice, the text can move by itself at your measured speed, or wait for a tap or your clicker. A quiet light and the minutes left show where you stand.</dd></div>
       <div><dt>Goes where you speak</dt><dd>Present on a laptop, tablet or phone. Send the speech to your phone with a QR code, or take it along as a single file. After the first visit, Samer works without internet.</dd></div>
       <div><dt>Speaks English and Arabic</dt><dd>Arabic is recognized automatically and runs from right to left, with its own typeface and pace.</dd></div>
       <div><dt>Keeps your speech with you</dt><dd>Your document is read on your device and saved only in this browser. No account, no tracking, no upload.</dd></div>
@@ -459,7 +465,7 @@ html.unlocked #gate{display:none}
 
       <h3>Credits</h3>
       <p>Designed and made by JN. © 2026 · All rights reserved.</p>
-      <p class="muted">Version 2.4 · December 2026</p>
+      <p class="muted">Version 2.4.1 · December 2026</p>
       <button class="btn" id="lockBtn" hidden>🔒 Lock Samer on this device</button>
     </section>
 
