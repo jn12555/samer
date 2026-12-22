@@ -427,7 +427,7 @@ html.unlocked #gate{display:none}
 
       <h3>Credits</h3>
       <p>Designed and made by JN. © 2026 · All rights reserved.</p>
-      <p class="muted">Version 2.2 · December 2026</p>
+      <p class="muted">Version 2.3 · December 2026</p>
       <button class="btn" id="lockBtn" hidden>🔒 Lock Samer on this device</button>
     </section>
 
@@ -473,6 +473,7 @@ html.unlocked #gate{display:none}
       <p>Each sentence is broken where a speaker would breathe. A pause mark <code>//</code> always ends a phrase, so use it to place a break by hand. The bold words follow simple rules; to stress a word yourself, mark it with <b>Emphasis</b> in the editor.</p>
       <p><b>With my voice:</b> I move while you speak and wait when you pause, in any language. I only measure how loud the microphone is, on your device. Nothing is recorded, stored or sent, and the microphone is off as soon as the text stops. When you choose it, your browser asks for the microphone once, and the start screen shows whether I can hear you. If the browser blocks it, click the symbol to the left of the web address and set Microphone to Allow. It works best with the microphone near you and little noise from the room. I learn how you sound, how noisy the room is and how fast you speak. Your pauses move the text: finish a phrase, stop briefly, and the next one appears. At the end of a sentence I wait for that pause. If I ever miss you, a tap or your clicker shows the next phrase.</p>
       <p><b>The light around the edge</b> fills with your time slot. Yellow means on time, red means you are running over. In the Stage view it also breathes slowly when it is time to pause and turns orange when you rush, if your voice or your hand sets the pace.</p>
+      <p><b>The minutes left</b> stand small in the top corner while the controls are hidden, and turn red when you are running over your time slot. You can switch them off under Aa, More settings.</p>
       <p><b>After the speech</b> I show your time, how it fits the slot and the time per section. If you advanced the phrases yourself, I also work out your own speaking pace.</p>
       <p>The top bar shows the current and next section, time left and, with a time slot, whether you are <span class="ok">on time</span>, <span class="over">over</span> or have time <span class="spare">spare</span>. The slot clock starts when you press play, includes pauses and stops at the end of the speech.</p>
       <p><b>Pace:</b> every paragraph gets the time its words need, so short lines pass quickly and long ones slowly. Titles and key messages are not timed as speech. To set your own speed, open <b>Aa → Measure my speaking pace</b> and read a passage aloud.</p>
@@ -618,7 +619,8 @@ body.ui-hidden #top{transform:translateY(-105%);opacity:0;pointer-events:none}
 .pnext{margin-top:1.1em;font-size:clamp(18px,2.3vw,32px);line-height:1.4;font-weight:500;opacity:.5;min-height:2.8em;max-width:44em}
 .stp{display:none;gap:6px}.stp .btn{font-size:28px;font-weight:500;padding-bottom:4px}body.step .stp{display:flex}body.step .spd{display:none}.spd small{font-size:inherit}@media(max-width:560px){.spd small{display:none}.spd span{min-width:34px!important}}@media(max-width:380px){.controls .btn:not(.play){width:38px!important;height:42px!important}.controls .btn.play{width:54px!important;height:54px!important}.tl{min-width:56px!important}}body.phr #toast{top:auto;bottom:190px}body.phr #bRew{display:none}#top #tTime{display:none}
 #phBeat{display:none}#halo{display:none}
-body.stage #phrase{padding:max(6vh,34px) max(var(--gutter),6vw) max(5vh,30px)}
+#mins{position:absolute;top:calc(13px + env(safe-area-inset-top));inset-inline-end:calc(22px + env(safe-area-inset-right));font:500 clamp(14px,1.45vw,22px)/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .4s}[dir=rtl]>#mins{right:auto;left:calc(22px + env(safe-area-inset-left))}body.ui-hidden.mins #mins{opacity:.5}body.late.mins #mins{color:#ff7a6e}body.late.ui-hidden.mins #mins{opacity:.85}
+body.stage #phrase{padding:max(6vh,calc(34px + env(safe-area-inset-top))) max(var(--gutter),6vw) max(5vh,30px)}
 body.stage.demo #phrase{padding:76px 26px 158px}body.stage.tour #phrase{padding-bottom:275px}@media(max-width:560px){body.stage.tour #phrase{padding-bottom:330px}}body.stage .pin{width:100%;max-width:none;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
 body.stage .pnow{align-self:center}body.stage .pnow.key{max-width:34em}
 .pnow.st{animation:none;line-height:1.08;letter-spacing:-.03em;font-weight:640;white-space:nowrap}[dir=rtl] .pnow.st{line-height:1.4;letter-spacing:0;font-weight:500}
@@ -729,7 +731,7 @@ button:focus-visible,input:focus-visible,.sw:focus-visible{outline:3px solid var
 </svg>
 
 <div id="viewport"><div id="text"></div></div>
-<div id="phrase" aria-live="polite" hidden><div class="pin"><div class="pnow" id="phNow"></div><div class="pfoot"><i id="phBeat"></i><div class="pnext" id="phNext"></div></div></div></div>
+<div id="phrase" aria-live="polite" hidden><div id="mins" dir="ltr" aria-hidden="true"></div><div class="pin"><div class="pnow" id="phNow"></div><div class="pfoot"><i id="phBeat"></i><div class="pnext" id="phNext"></div></div></div></div>
 <div id="guide"><i class="r"></i><i class="l"></i></div>
 
 <div id="top">
@@ -802,6 +804,7 @@ button:focus-visible,input:focus-visible,.sw:focus-visible{outline:3px solid var
   <div class="row"><label>Font</label><div class="chips" data-k="font"><button data-v="sans">Sans</button><button data-v="serif">Serif</button></div></div>
   <div class="tg"><span>Highlight current line, dim the rest</span><button class="sw" role="switch" data-k="focus"></button></div>
   <div class="tg"><span>Time light around the screen edge</span><button class="sw" role="switch" data-k="edge"></button></div>
+  <div class="tg"><span>Minutes left in the corner (Stage and phrases)</span><button class="sw" role="switch" data-k="mins"></button></div>
   <div class="tg"><span>Dim words already spoken (phrases)</span><button class="sw" role="switch" data-k="glow"></button></div>
   <div class="tg"><span>Show reading band</span><button class="sw" role="switch" data-k="guideOn"></button></div>
   <div class="tg"><span>3-second countdown before start</span><button class="sw" role="switch" data-k="countdown"></button></div>
@@ -952,7 +955,7 @@ function playerMain(DATA) {
 
   /* ---------- settings ---------- */
   var SKEY = DATA.tour ? 'tp_settings_tour' : DATA.demo ? 'tp_settings_demo' : 'tp_settings_v2';   // the landing-page demo never touches real settings
-  var D = { fs: DATA.demo ? 26 : 40, lh: rtl ? 1.8 : 1.55, gutter: 20, guide: DATA.demo ? 38 : 34, theme: 'dark', font: 'sans', v: 3, view: 'stage', hand: '', edge: true, glow: true, mirror: false, focus: true, guideOn: true, countdown: true, wpm: rtl ? 110 : 130 };
+  var D = { fs: DATA.demo ? 26 : 40, lh: rtl ? 1.8 : 1.55, gutter: 20, guide: DATA.demo ? 38 : 34, theme: 'dark', font: 'sans', v: 3, view: 'stage', hand: '', edge: true, mins: true, glow: true, mirror: false, focus: true, guideOn: true, countdown: true, wpm: rtl ? 110 : 130 };
   var S = {};
   try { S = JSON.parse((DATA.tour ? '{"countdown":false}' : localStorage.getItem(SKEY)) || '{}') || {}; } catch (e) { S = {}; }
   if (S.v !== 3) { S.v = 3; S.view = 'stage'; }   // since 2.2 the stage view is the standard; a view chosen after that is kept
@@ -1259,10 +1262,11 @@ function playerMain(DATA) {
     Array.prototype.forEach.call($('segs').children, function (e, k) { var s = secSpan(k); e.style.setProperty('--f', clamp((clock - s[0]) / (s[1] - s[0]), 0, 1).toFixed(4)); e.classList.toggle('now', k === cur); });
     dimSpoken(); coach();
     $('wpmN').textContent = S.wpm; $('left').textContent = fmt(rem);
+    var mt = rem < 60 ? '< 1 min' : Math.round(rem / 60) + ' min'; if ($('mins').textContent !== mt) $('mins').textContent = mt;   // whole minutes: nothing ticks while speaking
     $('tLeft').textContent = fmt(rem) + ' left · ' + S.wpm + ' words a minute';
     // pace against the time slot: projected finish = time already used + time still needed
     var usedNow = t0 ? ((doneAt || performance.now()) - t0) / 1000 : 0, late = slot > 0 && usedNow + rem - slot > 10;
-    body.classList.toggle('lit', !!S.edge && !readyOn); body.classList.toggle('late', late);
+    body.classList.toggle('lit', !!S.edge && !readyOn); body.classList.toggle('late', late); body.classList.toggle('mins', !!S.mins && !readyOn && !doneAt);
     document.querySelector('#edge .fg').style.strokeDasharray = (1000 * clamp(slot > 0 ? usedNow / slot : clock / duration(), 0, 1)).toFixed(1) + ' 1000';
     var pz = $('tPace');
     if (slot > 0) {

@@ -91,13 +91,14 @@ async function stageWalk(T, name, w, h, touch) {
   await T.cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: !!touch });
   await T.unlock(); await T.ev(`id('sample1').click();localStorage.setItem('tp_settings_v2',JSON.stringify({countdown:false,view:'phrase'}));id('ePresent').click()`); await sleep(1100); await T.shot(name + '-ready');
   const r = await T.ev(`const {W,d,$}=player();d.querySelector('#rHand [data-v="1"]').click();await sleep(100);$('rGo').click();await sleep(700);
-    const quiet=d.body.classList.contains('ui-hidden')&&W.getComputedStyle($('bottom')).opacity==='0',out=[],bad=[];
+    const quiet=d.body.classList.contains('ui-hidden')&&W.getComputedStyle($('bottom')).opacity==='0',mn=$('mins'),mb=mn.getBoundingClientRect(),mins={t:mn.textContent,o:+W.getComputedStyle(mn).opacity,inside:mb.right<=W.innerWidth-6&&mb.left>W.innerWidth/2&&mb.top>6},out=[],bad=[];
     for(let i=0;i<60&&$('result').hidden;i++){d.getAnimations().forEach(a=>{try{a.finish()}catch(x){}});const e=$('phNow'),q=e.getBoundingClientRect(),n=$('phNext').getBoundingClientRect(),f=parseFloat(W.getComputedStyle(e).fontSize),text=e.textContent.replace(/\\s+/g,' ').trim();
       const o=[...e.querySelectorAll('.rw')].some(x=>{const g=d.createRange();g.selectNodeContents(x);const b=g.getBoundingClientRect();return b.left<0||b.right>W.innerWidth});
-      if(o||q.top<0||q.bottom>n.top+2||n.bottom>W.innerHeight)bad.push([text,Math.round(q.top),Math.round(q.bottom),Math.round(n.top),o]);
+      if(o||q.top<mb.bottom-1||q.bottom>n.top+2||n.bottom>W.innerHeight)bad.push([text,Math.round(q.top),Math.round(q.bottom),Math.round(n.top),o]);
       out.push({text,f:Math.round(f),hero:(e.querySelector('.hero')||{}).textContent||'',rows:e.querySelectorAll('.rw').length});d.dispatchEvent(new W.KeyboardEvent('keydown',{code:'PageDown',bubbles:true,cancelable:true}));await sleep(30)}
-    return {quiet,out,bad,end:!$('result').hidden}`);
+    return {quiet,mins,out,bad,end:!$('result').hidden}`);
   T.check('nothing but the text and the light while speaking', r.quiet, r.quiet);
+  T.check('the minutes left stand quietly in the corner', /^(\d+|< 1) min$/.test(r.mins.t) && r.mins.o > 0.3 && r.mins.o < 0.7 && r.mins.inside, r.mins);
   if (touch) { await T.ev(`const {W,d,$}=player();$('rsClose').click();await sleep(400);id('ePresent').click();await sleep(900);const q=player();q.$('rGo').click();await sleep(300);for(let v=0;v<1000;v+=4){q.$('scrub').value=v;q.$('scrub').dispatchEvent(new q.W.Event('input'));if(/300/.test(q.$('phNow').textContent))break}await sleep(900)`); await T.shot(name + '-hero'); }
   T.check('every phrase fits the screen', r.bad.length === 0 && r.out.every((x) => x.f >= (w < 500 ? 22 : 30)), { bad: r.bad, small: r.out.filter((x) => x.f < (w < 500 ? 22 : 30)) });
   return r;
@@ -113,6 +114,8 @@ const GROUPS = {
     for (const [n, word] of [['hero', '300 participants'], ['plain', 'pleasure'], ['next', 'Over the next'], ['end', 'Thank you']]) {
       await T.ev(`const {W,d,$}=player();for(let v=0;v<1000;v+=4){$('scrub').value=v;$('scrub').dispatchEvent(new W.Event('input'));if($('phNow').textContent.replace(/\\s+/g,' ').includes(${JSON.stringify(word)}))break}await sleep(900)`); await T.shot('st-' + n);
     }
+    const c = await T.ev(`const {W,d,$}=player(),o=()=>+W.getComputedStyle($('mins')).opacity;if($('bPlay').getAttribute('aria-label')==='Play')$('bPlay').click();$('scrub').value=0;$('scrub').dispatchEvent(new W.Event('input'));await sleep(900);const on=o(),sw=d.querySelector('#shSet [data-k=mins]');sw.click();await sleep(700);const off=o(),kept=JSON.parse(localStorage.getItem('tp_settings_v2')).mins;sw.click();await sleep(700);const again=o();$('bPlay').click();await sleep(700);return {on,off,kept,again,paused:o()}`);
+    T.check('the corner clock can be switched off and makes way for the controls', c.on > 0.3 && c.off === 0 && c.kept === false && c.again > 0.3 && c.paused === 0, c);
     const v = await T.ev(`const {W,d,$}=player();if($('bPlay').getAttribute('aria-label')==='Pause')$('bPlay').click();if(!$('result').hidden)$('rsClose').click();await sleep(200);id('player').hidden&&(id('ePresent').click(),await sleep(900));return await (async()=>{const {W,d,$}=player();if(!$('ready').hidden)$('rBrowse').click();await sleep(200);const a=$('phNow').className;d.dispatchEvent(new W.KeyboardEvent('keydown',{code:'KeyV',bubbles:true}));await sleep(200);const b=$('phNow').className;d.dispatchEvent(new W.KeyboardEvent('keydown',{code:'KeyV',bubbles:true}));await sleep(100);return [a,b,$('phNow').className,JSON.parse(localStorage.getItem('tp_settings_v2')).v]})()`);
     T.check('V compares with the phrase view; a view chosen now is kept', / st/.test(v[0]) && !/ st/.test(v[1]) && / st/.test(v[2]) && v[3] === 3, v);
   },
@@ -129,8 +132,8 @@ const GROUPS = {
     const q = await T.ev(`const {W,d,$}=player();d.querySelector('#shSet .chips[data-k=hand] [data-v="1"]').click();$('scrub').value=0;$('scrub').dispatchEvent(new W.Event('input'));if($('bPlay').getAttribute('aria-label')==='Play')$('bPlay').click();const go=()=>d.dispatchEvent(new W.KeyboardEvent('keydown',{code:'PageDown',bubbles:true,cancelable:true}));let rush=false;for(let i=0;i<4;i++){await sleep(700);go();await sleep(60);rush=rush||d.body.classList.contains('rush')}return rush`);
     T.check('rushing warms the light', q === true, q);
     await open('\u0623\u0635\u062d\u0627\u0628 \u0627\u0644\u0633\u0639\u0627\u062f\u0629\u060c\n\u064a\u0633\u0639\u062f\u0646\u064a \u0623\u0646 \u0623\u0631\u062d\u0628 \u0628\u0643\u0645 \u0627\u0644\u064a\u0648\u0645 \u0641\u064a \u0647\u0630\u0627 \u0627\u0644\u0645\u0646\u062a\u062f\u0649 \u0645\u0639 300 \u0645\u0634\u0627\u0631\u0643 \u0645\u0646 25 \u062f\u0648\u0644\u0629.\n\u0634\u0643\u0631\u0627 \u0644\u0643\u0645.');
-    const a = await T.ev(`const {W,d,$}=player();$('rGo').click();await sleep(300);${find('300')}await sleep(900);const r=[...d.querySelectorAll('.rw')].map(x=>x.getBoundingClientRect());return [W.getComputedStyle($('phrase')).direction,(d.querySelector('.hero')||{}).textContent,Math.min(...r.map(x=>x.left))>=0,$('phNow').scrollWidth<=$('phNow').clientWidth+1]`); await T.shot('st-ar');
-    T.check('Arabic runs right to left and fits', a[0] === 'rtl' && /300/.test(a[1]) && a[2] && a[3], a);
+    const a = await T.ev(`const {W,d,$}=player();$('rGo').click();await sleep(300);${find('300')}await sleep(900);const r=[...d.querySelectorAll('.rw')].map(x=>x.getBoundingClientRect());return [W.getComputedStyle($('phrase')).direction,(d.querySelector('.hero')||{}).textContent,Math.min(...r.map(x=>x.left))>=0,$('phNow').scrollWidth<=$('phNow').clientWidth+1,$('mins').getBoundingClientRect().right<W.innerWidth/2]`); await T.shot('st-ar');
+    T.check('Arabic runs right to left and fits, the clock stands on the left', a[4] && a[0] === 'rtl' && /300/.test(a[1]) && a[2] && a[3], a);
   },
   stagePhone: async (T) => { await stageWalk(T, 'stp', 390, 844, true); },
   stageWide: async (T) => { await stageWalk(T, 'stw', 844, 390, true); },

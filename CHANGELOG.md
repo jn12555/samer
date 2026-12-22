@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.3 · 22 December 2026
+- The minutes left stand small in the top corner while speaking, in the Stage and One phrase views; red when running over the time slot; can be switched off
+
 ## 2.2 · 21 December 2026
 - Stage view is the standard: text shaped the way it is spoken, one figure at full size, visible pauses, no controls while speaking, and a light that breathes at pauses and warms when rushing
 - The plain phrase view and scrolling text stay available; V switches between Stage and plain phrases
