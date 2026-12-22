@@ -104,7 +104,24 @@ async function stageWalk(T, name, w, h, touch) {
   return r;
 }
 
+// the start page: explains itself, fits every width, and the explanation stays once there are speeches
+async function landing(T, name, w, h) {
+  await T.cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 600 });
+  await T.unlock(); await sleep(700);
+  const n = await T.ev(`return Math.ceil(document.documentElement.scrollHeight/innerHeight)`);
+  for (let i = 0; i < Math.min(n, 8); i++) { await T.ev(`scrollTo(0,${i}*innerHeight);await sleep(150)`); await T.shot(name + '-' + i); }
+  const r = await T.ev(`const vis=q=>{const e=document.querySelector(q);return !!e&&e.offsetHeight>0};const out=[...document.querySelectorAll('#home *')].filter(e=>e.offsetWidth&&e.getBoundingClientRect().right>document.documentElement.clientWidth+1&&!e.closest('.tp')).map(e=>e.className||e.tagName);await document.fonts.load('800 28px Inter');return {out,what:vis('.what'),how:vis('.how'),name:vis('.name'),font:document.fonts.check('800 28px Inter')}`);
+  T.check('the start page explains Samer and fits', !r.out.length && r.what && r.how && r.name && r.font, r);
+  const bar = await T.ev(`const d=id('demoFrame').contentDocument,p=d.querySelector('#bottom .inner').getBoundingClientRect(),b=[...d.querySelectorAll('#bottom .controls button,#bottom .tl')].filter(x=>x.offsetWidth).map(x=>x.getBoundingClientRect()).sort((a,b)=>a.left-b.left);return {n:b.length,fit:b.every(x=>x.left>=p.left+4&&x.right<=p.right-4),apart:b.every((x,i)=>!i||x.left>=b[i-1].right-1),b:b.map(x=>[Math.round(x.left),Math.round(x.right)]),p:[p.left,p.right]}`);
+  T.check('the demo controls fit their bar', bar.n >= 6 && bar.fit && bar.apart, bar);
+  await T.ev(`id('sample2').click();await sleep(500);id('eBack').click();await sleep(500);scrollTo(0,0)`); await T.shot(name + '-lib');
+  const q = await T.ev(`const top=x=>document.querySelector(x).getBoundingClientRect().top;return {what:document.querySelector('.what').offsetHeight>0,below:top('.what')>top('#lib'),how:document.querySelector('.how').offsetHeight}`);
+  T.check('with speeches, they come first and the explanation stays below', q.what && q.below && q.how === 0, q);
+}
+
 const GROUPS = {
+  landing: async (T) => { await landing(T, 'la', 1280, 860); },
+  landingPhone: async (T) => { await landing(T, 'lap', 360, 780); },
   stage: async (T) => {
     const r = await stageWalk(T, 'st', 1280, 720);
     if (process.env.LIST) console.log(r.out.map((x) => x.f + ' | ' + x.rows + ' | ' + x.hero + ' | ' + x.text).join('\n'));

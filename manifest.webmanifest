@@ -1,7 +1,7 @@
 {
   "name": "Samer – your speaking companion",
   "short_name": "Samer",
-  "description": "Turn a Word or PDF speech into a calm, easy-to-read teleprompter.",
+  "description": "Turns a written speech into a teleprompter: one phrase at a time, at your pace, on any screen.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

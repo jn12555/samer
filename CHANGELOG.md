@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4 · 22 December 2026
+- Start page explains what Samer does: from the page to the stage, six things it does for the speaker, three steps, and the meaning of the name; it stays below the speeches once there are some
+- Logo redrawn: a bolder crescent of text lines, the line being read in white; legible at the smallest size
+- One brand typeface (Inter, as on stage) for the name and headings; a preview picture when the link is shared
+
 ## 2.3 · 22 December 2026
 - The minutes left stand small in the top corner while speaking, in the Stage and One phrase views; red when running over the time slot; can be switched off
 

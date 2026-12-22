@@ -1,6 +1,6 @@
 # Samer · your speaking companion
 
-**Samer** turns a written speech into a calm, easy-to-read teleprompter on a laptop, tablet or phone.
+**Samer** turns a written speech into a teleprompter you can read at a glance, on a laptop, tablet or phone: one phrase at a time, at your pace.
 
 **Open the app:** https://jn12555.github.io/samer/
 
@@ -14,8 +14,8 @@
 
 Everything runs in your browser. No account, no tracking, no connection to other servers: documents are read on your device and speeches are stored only in your browser.
 
-Instructions and technical notes are in the app under **Read me**.
+Instructions and technical notes are in the app under **Help**.
 
 © 2026 · All rights reserved by JN
 
-Version 2.3. See [CHANGELOG.md](CHANGELOG.md) and [THIRD-PARTY.md](THIRD-PARTY.md). Tests: `node tests/run.js`.
+Version 2.4. See [CHANGELOG.md](CHANGELOG.md) and [THIRD-PARTY.md](THIRD-PARTY.md). Tests: `node tests/run.js`.
